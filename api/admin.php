@@ -56,6 +56,9 @@ switch ($method) {
             case 'add-category':
                 addCategory($db);
                 break;
+            case 'update-product':
+                updateProduct($db);
+                break;
             default:
                 sendResponse(false, 'Invalid action', null, 400);
         }
@@ -172,17 +175,40 @@ function getProducts($db) {
  */
 function getOrders($db) {
     try {
-        $query = "SELECT o.*, u.full_name, u.email, u.phone,
-                         COUNT(oi.order_item_id) as total_items
+        // 1. Fetch orders
+        $query = "SELECT o.*, u.full_name, u.email, u.phone
                   FROM orders o
                   LEFT JOIN users u ON o.user_id = u.user_id
-                  LEFT JOIN order_items oi ON o.order_id = oi.order_id
-                  GROUP BY o.order_id
                   ORDER BY o.created_at DESC";
 
         $stmt = $db->prepare($query);
         $stmt->execute();
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        if (!empty($orders)) {
+            $orderIds = array_column($orders, 'order_id');
+            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+
+            // 2. Fetch all items for these orders
+            $itemQuery = "SELECT oi.*, p.product_name, p.image_url
+                          FROM order_items oi
+                          JOIN products p ON oi.product_id = p.product_id
+                          WHERE oi.order_id IN ($placeholders)";
+            
+            $itemStmt = $db->prepare($itemQuery);
+            $itemStmt->execute($orderIds);
+            $allItems = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            // 3. Map items to orders
+            $orderItemsMap = [];
+            foreach ($allItems as $item) {
+                $orderItemsMap[$item['order_id']][] = $item;
+            }
+
+            foreach ($orders as &$order) {
+                $order['items'] = $orderItemsMap[$order['order_id']] ?? [];
+            }
+        }
 
         sendResponse(true, 'Orders retrieved', ['orders' => $orders]);
 
@@ -361,7 +387,8 @@ function addProduct($db) {
  * Update product
  */
 function updateProduct($db) {
-    $data = getRequestBody();
+    // Handle both JSON and Multipart/form-data
+    $data = !empty($_POST) ? $_POST : getRequestBody();
 
     if (!isset($data['product_id'])) {
         sendResponse(false, 'Product ID is required', null, 400);
@@ -370,10 +397,11 @@ function updateProduct($db) {
     $productId = (int)$data['product_id'];
 
     // Check if product exists
-    $stmt = $db->prepare("SELECT product_id FROM products WHERE product_id = :product_id");
+    $stmt = $db->prepare("SELECT product_id, image_url FROM products WHERE product_id = :product_id");
     $stmt->execute([':product_id' => $productId]);
+    $existingProduct = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($stmt->rowCount() === 0) {
+    if (!$existingProduct) {
         sendResponse(false, 'Product not found', null, 404);
     }
 
@@ -381,12 +409,29 @@ function updateProduct($db) {
     $updates = [];
     $params = [':product_id' => $productId];
 
-    $allowedFields = ['product_name', 'description', 'category_id', 'price', 'stock_quantity', 'image_url', 'status'];
-
+    $allowedFields = ['product_name', 'description', 'category_id', 'price', 'stock_quantity', 'status'];
     foreach ($allowedFields as $field) {
         if (isset($data[$field])) {
             $updates[] = "$field = :$field";
             $params[":$field"] = sanitizeInput($data[$field]);
+        }
+    }
+
+    // Handle Image Upload if provided
+    if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] === 0) {
+        $file = $_FILES['product_image'];
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        
+        if (in_array($file['type'], $allowedTypes)) {
+            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $fileName = uniqid('prod_') . '.' . $extension;
+            $uploadPath = '../image/' . $fileName;
+            
+            if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
+                $imageUrl = 'image/' . $fileName;
+                $updates[] = "image_url = :image_url";
+                $params[':image_url'] = $imageUrl;
+            }
         }
     }
 

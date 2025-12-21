@@ -9,6 +9,15 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="stylesheet" href="style.css" />
   <style>
+    header {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      z-index: 9999 !important;
+      background-color: #410445 !important;
+    }
+
     .admin-container {
       max-width: 1400px;
       margin: 100px auto 50px;
@@ -22,11 +31,6 @@
       border-radius: 15px;
       margin-bottom: 30px;
       box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-      position: sticky;
-      top: 0;
-      left: 0;
-      width: 100%;
-      z-index: 9999;
     }
 
 
@@ -428,10 +432,10 @@
 
   <div class="admin-container">
     <!-- Admin Header -->
-    <div class="admin-header">
+    <!-- <div class="admin-header">
       <h1><i class="fas fa-user-shield"></i> Admin Control Panel</h1>
       <p id="admin-welcome">Manage products, orders, customers, and system settings</p>
-    </div>
+    </div> -->
 
     <!-- Admin Statistics -->
     <div class="admin-stats">
@@ -739,13 +743,8 @@
         </div>
         <div class="form-group">
           <label>Category *</label>
-          <select required>
+          <select id="add-product-category" required>
             <option value="">Select Category</option>
-            <option value="sofa">Sofa</option>
-            <option value="chair">Chair</option>
-            <option value="table">Table</option>
-            <option value="bed">Bed</option>
-            <option value="wardrobe">Wardrobe</option>
           </select>
         </div>
         <div class="form-group">
@@ -761,8 +760,23 @@
           <textarea rows="4" placeholder="Product description"></textarea>
         </div>
         <div class="form-group full-width">
-          <label>Image URL</label>
-          <input type="text" placeholder="image/product.png">
+          <label>Product Image *</label>
+          <div style="display: flex; gap: 15px; align-items: flex-start; flex-direction: column;">
+            <div style="display: flex; gap: 10px; width: 100%;">
+              <input type="file" id="product-image-input" accept="image/*" hidden
+                onchange="handleImageSelection(this, 'add-preview')">
+              <button type="button" class="btn-warning" onclick="document.getElementById('product-image-input').click()"
+                style="background: #6a0572; color: white; padding: 10px 20px; flex: 1;">
+                <i class="fas fa-cloud-upload-alt"></i> Choose Product Image
+              </button>
+              <input type="text" id="product-image-path" placeholder="image/product.png"
+                style="flex: 2; background: #f8f8f8;" readonly>
+            </div>
+            <div style="width: 100%; text-align: center; border: 2px dashed #ddd; border-radius: 10px; padding: 10px;">
+              <img id="add-preview" src="image/placeholder.png" style="max-height: 150px; border-radius: 8px;">
+              <p style="font-size: 0.8rem; color: #999; margin-top: 5px;">Image Preview</p>
+            </div>
+          </div>
         </div>
         <div class="form-group full-width">
           <button type="submit" class="btn-primary" style="width: 100%; padding: 15px;">
@@ -771,356 +785,782 @@
         </div>
       </form>
     </div>
-  </div>
+    <!-- Edit Product Modal -->
+    <div id="edit-product-modal" class="modal">
+      <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('edit-product-modal')">&times;</span>
+        <h2 style="color: #f3961c; margin-bottom: 30px;">
+          <i class="fas fa-edit"></i> Edit Product
+        </h2>
+        <form class="product-form" onsubmit="handleEditProduct(event)">
+          <input type="hidden" id="edit-product-id">
+          <div class="form-group">
+            <label>Product Name *</label>
+            <input type="text" id="edit-product-name" required>
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="edit-product-category" required>
+              <!-- Categories will be loaded here -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Price (৳) *</label>
+            <input type="number" id="edit-product-price" required step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Stock Quantity *</label>
+            <input type="number" id="edit-product-stock" required>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="edit-product-status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Description</label>
+            <textarea id="edit-product-description" rows="4"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Image URL</label>
+            <input type="text" id="edit-product-image">
+          </div>
+          <div class="form-group full-width">
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 15px; background: #f3961c;">
+              <i class="fas fa-save"></i> Update Product
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
-  <script src="auth.js"></script>
-  <script>
-    // Check admin access
-    window.addEventListener('DOMContentLoaded', function () {
-      requireAdmin();
+    <script src="auth.js"></script>
+    <script>
+      // Check admin access
+      window.addEventListener('DOMContentLoaded', async function () {
+        requireAdmin();
 
-      const user = getCurrentUser();
-      if (user) {
-        document.getElementById('admin-welcome').textContent =
-          `Welcome, ${user.fullName || user.username}! You have full administrative access.`;
-      }
-    });
+        const user = getCurrentUser();
+        if (user) {
+          const welcomeEl = document.getElementById('admin-welcome');
+          if (welcomeEl) {
+            welcomeEl.textContent = `Welcome, ${user.fullName || user.username}! You have full administrative access.`;
+          }
 
-    function showTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.classList.remove('active');
-      });
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-      });
-      document.getElementById(tabName).classList.add('active');
-      event.target.closest('.tab-btn').classList.add('active');
-    }
-
-    function openAddProductModal() {
-      document.getElementById('add-product-modal').classList.add('active');
-    }
-
-    function openAddCategoryModal() {
-      Swal.fire({
-        icon: 'info',
-        title: 'Coming Soon',
-        text: 'Add category modal coming soon!',
-        confirmButtonColor: '#dc3545'
-      });
-    }
-
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('active');
-    }
-
-    async function handleAddProduct(e) {
-      e.preventDefault();
-
-      const form = e.target;
-      const formData = new FormData(form);
-
-      const productData = {
-        product_name: formData.get('product_name') || form.querySelector('input[placeholder*="product name"]').value,
-        category_id: 1, // For now, default category
-        price: parseFloat(formData.get('price') || form.querySelector('input[type="number"]').value),
-        stock_quantity: parseInt(formData.get('stock_quantity') || form.querySelector('input[placeholder*="quantity"]').value),
-        description: formData.get('description') || form.querySelector('textarea').value,
-        main_image: formData.get('main_image') || form.querySelector('input[placeholder*="image"]').value,
-        status: 'ACTIVE'
-      };
-
-      const user = getCurrentUser();
-      if (!user) return;
-
-      try {
-        const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=add-product', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${user.token}`
-          },
-          body: JSON.stringify(productData)
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Product Added!',
-            text: 'Product has been added successfully!',
-            confirmButtonColor: '#dc3545'
-          }).then(() => {
-            closeModal('add-product-modal');
-            // Reload products list
-            loadProducts();
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Failed to Add Product',
-            text: result.message,
-            confirmButtonColor: '#dc3545'
-          });
+          // Load initial data
+          await loadDashboardStats();
+          await loadProducts();
+          await loadCategories(); // Load categories for dropdowns
         }
-      } catch (error) {
-        console.error('Error adding product:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Network Error',
-          text: 'Please try again.',
-          confirmButtonColor: '#dc3545'
-        });
+      });
+
+      async function loadDashboardStats() {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        try {
+          const response = await fetch('api/admin.php?action=dashboard-stats', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            const stats = result.data;
+            document.getElementById('total-products').textContent = stats.total_products;
+            document.getElementById('total-orders').textContent = stats.total_orders;
+            document.getElementById('total-customers').textContent = stats.total_customers;
+            document.getElementById('total-revenue').textContent = '৳' + stats.total_revenue.toLocaleString();
+          }
+        } catch (error) {
+          console.error('Error loading stats:', error);
+        }
       }
-    }
 
-    function editProduct(id) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Edit Product',
-        text: `Edit product #${id} (Will open edit modal)`,
-        confirmButtonColor: '#dc3545'
-      });
-    }
+      async function loadProducts() {
+        const user = getCurrentUser();
+        if (!user) return;
 
-    async function deleteProduct(id) {
-      const result = await Swal.fire({
-        title: 'Delete Product?',
-        text: 'Are you sure you want to delete this product? This action cannot be undone!',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-      });
+        try {
+          const response = await fetch('api/admin.php?action=products', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
 
-      if (!result.isConfirmed) return;
+          if (result.success) {
+            const products = result.data.products;
+            const tableBody = document.getElementById('products-table-body');
 
-      const user = getCurrentUser();
-      if (!user) return;
+            if (products.length === 0) {
+              tableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No products found</td></tr>';
+              return;
+            }
 
-      try {
-        const response = await fetch(`http://localhost/Velocity_Furniture/api/admin.php?action=delete-product&id=${id}`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${user.token}`
+            tableBody.innerHTML = products.map(product => `
+            <tr>
+              <td><img src="${product.image_url || 'image/placeholder.png'}" alt="${product.product_name}" onerror="this.src='image/placeholder.png'"></td>
+              <td>${product.product_name}</td>
+              <td>${product.category_name || 'Uncategorized'}</td>
+              <td>৳${parseFloat(product.price).toLocaleString()}</td>
+              <td>${product.stock_quantity}</td>
+              <td><span class="badge badge-${product.status === 'ACTIVE' ? 'success' : 'danger'}">${product.status}</span></td>
+              <td class="action-buttons">
+                <button class="btn-warning" onclick="openEditProductModal(${JSON.stringify(product).replace(/"/g, '&quot;')})">
+                  <i class="fas fa-edit"></i> Edit
+                </button>
+                <button class="btn-danger" onclick="deleteProduct(${product.product_id})">
+                  <i class="fas fa-trash"></i> Delete
+                </button>
+              </td>
+            </tr>
+          `).join('');
+          }
+        } catch (error) {
+          console.error('Error loading products:', error);
+        }
+      }
+
+      async function loadCategories() {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        try {
+          const response = await fetch('api/admin.php?action=categories', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            const categories = result.data.categories;
+
+            // Filter unique categories by name to prevent duplicates
+            const uniqueCategories = [];
+            const seenNames = new Set();
+            categories.forEach(c => {
+              const name = c.category_name.trim();
+              if (!seenNames.has(name)) {
+                seenNames.add(name);
+                uniqueCategories.push(c);
+              }
+            });
+
+            // Populate the category select in the add product modal
+            const addProductSelect = document.getElementById('add-product-category');
+            if (addProductSelect) {
+              addProductSelect.innerHTML = '<option value="">Select Category</option>' +
+                uniqueCategories.map(c => `<option value="${c.category_id}">${c.category_name}</option>`).join('');
+            }
+          }
+        } catch (error) {
+          console.error('Error loading categories:', error);
+        }
+      }
+
+      function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        document.getElementById(tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+
+        // Load specific tab data if needed
+        if (tabName === 'orders') loadOrders();
+        if (tabName === 'customers') loadCustomers();
+        if (tabName === 'categories') loadCategoriesTable();
+      }
+
+      function openAddProductModal() {
+        document.getElementById('add-product-modal').classList.add('active');
+      }
+
+      function openAddCategoryModal() {
+        Swal.fire({
+          title: 'Add New Category',
+          input: 'text',
+          inputLabel: 'Category Name',
+          inputPlaceholder: 'Enter category name',
+          showCancelButton: true,
+          confirmButtonColor: '#dc3545',
+          preConfirm: async (name) => {
+            if (!name) {
+              Swal.showValidationMessage('Category name is required');
+              return;
+            }
+            return name;
+          }
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            await handleAddCategory(result.value);
           }
         });
+      }
 
-        const result = await response.json();
+      async function handleAddCategory(name) {
+        const user = getCurrentUser();
+        try {
+          const response = await fetch('api/admin.php?action=add-category', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify({ category_name: name })
+          });
+          const result = await response.json();
+          if (result.success) {
+            Swal.fire('Success', 'Category added!', 'success');
+            loadCategories();
+            loadCategoriesTable();
+          } else {
+            Swal.fire('Error', result.message, 'error');
+          }
+        } catch (error) {
+          Swal.fire('Error', 'Failed to add category', 'error');
+        }
+      }
 
-        if (result.success) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Deleted!',
-            text: 'Product has been deleted successfully!',
-            confirmButtonColor: '#dc3545'
-          }).then(() => {
-            // Reload products list
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+      }
+
+      function handleImageSelection(input, previewId) {
+        if (input.files && input.files[0]) {
+          const file = input.files[0];
+          const reader = new FileReader();
+
+          reader.onload = function (e) {
+            document.getElementById(previewId).src = e.target.result;
+            // Store file name in the text input for visual feedback
+            const pathDisplay = input.id === 'product-image-input' ? 'product-image-path' : 'edit-product-image';
+            const pathEl = document.getElementById(pathDisplay);
+            if (pathEl) pathEl.value = file.name;
+          };
+
+          reader.readAsDataURL(file);
+        }
+      }
+
+      async function handleAddProduct(e) {
+        e.preventDefault();
+        const form = e.target;
+        const user = getCurrentUser();
+
+        const fileInput = document.getElementById('product-image-input');
+        const formData = new FormData();
+
+        const categoryId = form.querySelector('#add-product-category').value;
+        if (!categoryId) {
+          Swal.fire('Error', 'Please select a valid category', 'warning');
+          return;
+        }
+
+        formData.append('product_name', form.querySelector('input[placeholder*="product name"]').value);
+        formData.append('category_id', categoryId);
+        formData.append('price', form.querySelector('input[type="number"][placeholder*="0.00"]').value);
+        formData.append('stock_quantity', form.querySelector('input[type="number"][placeholder="0"]').value);
+        formData.append('description', form.querySelector('textarea').value);
+
+        if (fileInput.files[0]) {
+          formData.append('product_image', fileInput.files[0]);
+        } else {
+          Swal.fire('Error', 'Please select a product image', 'warning');
+          return;
+        }
+
+        try {
+          const response = await fetch('api/admin.php?action=add-product', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${user.token}`
+              // Note: Content-Type header is omitted to let browser set boundary for multipart/form-data
+            },
+            body: formData
+          });
+
+          const result = await response.json();
+          if (result.success) {
+            // Close modal immediately and reset form
+            closeModal('add-product-modal');
+            form.reset();
+            const previewImg = document.getElementById('add-preview');
+            if (previewImg) previewImg.src = 'image/placeholder.png';
+            const pathDisplay = document.getElementById('product-image-path');
+            if (pathDisplay) pathDisplay.value = '';
+
+            // Show success message and refresh data
+            Swal.fire('Success', 'Product added successfully!', 'success');
             loadProducts();
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Failed to Delete',
-            text: result.message,
-            confirmButtonColor: '#dc3545'
-          });
+            loadDashboardStats();
+          } else {
+            Swal.fire('Error', result.message, 'error');
+          }
+        } catch (error) {
+          console.error('Error adding product:', error);
+          Swal.fire('Error', 'Failed to add product', 'error');
         }
-      } catch (error) {
-        console.error('Error deleting product:', error);
-        Swal.fire({
-          icon: 'error',
-          title: 'Network Error',
-          text: 'Please try again.',
-          confirmButtonColor: '#dc3545'
-        });
       }
-    }
 
-    function viewOrder(id) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Order Details',
-        text: `View order details #${id}`,
-        confirmButtonColor: '#dc3545'
-      });
-    }
+      function openEditProductModal(product) {
+        document.getElementById('edit-product-id').value = product.product_id;
+        document.getElementById('edit-product-name').value = product.product_name;
+        document.getElementById('edit-product-category').value = product.category_id;
+        document.getElementById('edit-product-price').value = product.price;
+        document.getElementById('edit-product-stock').value = product.stock_quantity;
+        document.getElementById('edit-product-status').value = product.status || 'ACTIVE';
+        document.getElementById('edit-product-description').value = product.description || '';
+        document.getElementById('edit-product-image').value = product.image_url || '';
 
-    async function confirmOrder(id) {
-      const result = await Swal.fire({
-        title: 'Confirm Order?',
-        text: 'Are you sure you want to confirm this order?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#28a745',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, confirm it!',
-        cancelButtonText: 'Cancel'
-      });
+        // Update the category select in the edit modal
+        loadCategoriesForEdit(product.category_id);
 
-      if (!result.isConfirmed) return;
+        document.getElementById('edit-product-modal').classList.add('active');
+      }
 
-      const user = getCurrentUser();
-      if (!user) return;
-
-      try {
-        const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=update-order', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${user.token}`
-          },
-          body: JSON.stringify({
-            order_id: id,
-            status: 'CONFIRMED'
-          })
+      async function loadCategoriesForEdit(selectedId) {
+        const user = getCurrentUser();
+        const response = await fetch('api/admin.php?action=categories', {
+          headers: { 'Authorization': `Bearer ${user.token}` }
         });
-
         const result = await response.json();
-
         if (result.success) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Order Confirmed!',
-            text: 'Order has been confirmed successfully!',
-            confirmButtonColor: '#dc3545'
-          }).then(() => {
-            // Reload orders list
-            loadOrders();
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Failed to Confirm',
-            text: result.message,
-            confirmButtonColor: '#dc3545'
-          });
+          const select = document.getElementById('edit-product-category');
+          select.innerHTML = result.data.categories.map(c =>
+            `<option value="${c.category_id}" ${c.category_id == selectedId ? 'selected' : ''}>${c.category_name}</option>`
+          ).join('');
         }
-      } catch (error) {
-        console.error('Error confirming order:', error);
+      }
+
+      async function handleEditProduct(e) {
+        e.preventDefault();
+        const user = getCurrentUser();
+        const productData = {
+          product_id: document.getElementById('edit-product-id').value,
+          product_name: document.getElementById('edit-product-name').value,
+          category_id: document.getElementById('edit-product-category').value,
+          price: parseFloat(document.getElementById('edit-product-price').value),
+          stock_quantity: parseInt(document.getElementById('edit-product-stock').value),
+          status: document.getElementById('edit-product-status').value,
+          description: document.getElementById('edit-product-description').value,
+          image_url: document.getElementById('edit-product-image').value
+        };
+
+        try {
+          const response = await fetch('api/admin.php?action=update-product', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify(productData)
+          });
+          const result = await response.json();
+          if (result.success) {
+            Swal.fire('Updated!', 'Product has been updated.', 'success');
+            closeModal('edit-product-modal');
+            loadProducts();
+            loadDashboardStats();
+          } else {
+            Swal.fire('Error', result.message, 'error');
+          }
+        } catch (error) {
+          Swal.fire('Error', 'Update failed.', 'error');
+        }
+      }
+
+      async function loadOrders() {
+        const user = getCurrentUser();
+        try {
+          const response = await fetch('api/admin.php?action=orders', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
+          if (result.success) {
+            const orders = result.data.orders;
+            const tbody = document.querySelector('#orders tbody');
+            tbody.innerHTML = orders.map(order => `
+            <tr>
+              <td><strong>${order.order_number || 'ORD-' + order.order_id}</strong></td>
+              <td>${order.full_name}<br><small>${order.phone}</small></td>
+              <td>${new Date(order.created_at).toLocaleDateString()}</td>
+              <td>৳${parseFloat(order.final_amount).toLocaleString()}</td>
+              <td><span class="badge badge-${getStatusBadgeClass(order.order_status)}">${order.order_status}</span></td>
+              <td class="action-buttons">
+                ${order.order_status === 'PENDING' ? `
+                  <button class="btn-success" onclick="updateOrderStatus(${order.order_id}, 'CONFIRMED')"><i class="fas fa-check"></i></button>
+                  <button class="btn-danger" onclick="updateOrderStatus(${order.order_id}, 'CANCELLED')"><i class="fas fa-times"></i></button>
+                ` : `
+                  <select onchange="updateOrderStatus(${order.order_id}, this.value)" style="padding:5px; border-radius:4px;">
+                    <option value="CONFIRMED" ${order.order_status === 'CONFIRMED' ? 'selected' : ''}>Confirmed</option>
+                    <option value="PROCESSING" ${order.order_status === 'PROCESSING' ? 'selected' : ''}>Processing</option>
+                    <option value="SHIPPED" ${order.order_status === 'SHIPPED' ? 'selected' : ''}>Shipped</option>
+                    <option value="DELIVERED" ${order.order_status === 'DELIVERED' ? 'selected' : ''}>Delivered</option>
+                  </select>
+                `}
+              </tr>
+          `).join('');
+          }
+        } catch (error) { console.error(error); }
+      }
+
+      async function updateOrderStatus(orderId, status) {
+        const user = getCurrentUser();
+        try {
+          const response = await fetch('api/admin.php?action=update-order', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify({ order_id: orderId, order_status: status })
+          });
+          const result = await response.json();
+          if (result.success) {
+            Swal.fire('Status Updated', `Order #${orderId} set to ${status}`, 'success');
+            loadOrders();
+            loadDashboardStats();
+          }
+        } catch (error) { Swal.fire('Error', 'Update failed', 'error'); }
+      }
+
+      function getStatusBadgeClass(status) {
+        switch (status) {
+          case 'DELIVERED': return 'success';
+          case 'SHIPPED': return 'info';
+          case 'PENDING': return 'warning';
+          case 'CANCELLED': return 'danger';
+          default: return 'info';
+        }
+      }
+
+      async function loadCustomers() {
+        const user = getCurrentUser();
+        try {
+          const response = await fetch('api/admin.php?action=customers', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
+          if (result.success) {
+            const customers = result.data.customers;
+            const tbody = document.querySelector('#customers tbody');
+            tbody.innerHTML = customers.map(c => `
+            <tr>
+              <td>#${c.user_id}</td>
+              <td>${c.full_name}</td>
+              <td>${c.email}</td>
+              <td>${c.phone}</td>
+              <td>${c.total_orders}</td>
+              <td><span class="badge badge-${c.status === 'ACTIVE' ? 'success' : 'danger'}">${c.status}</span></td>
+              <td>
+                <button class="btn-warning" onclick="toggleCustomerStatus(${c.user_id}, '${c.status}')">
+                  ${c.status === 'ACTIVE' ? 'Block' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          `).join('');
+          }
+        } catch (error) { console.error(error); }
+      }
+
+      async function toggleCustomerStatus(userId, currentStatus) {
+        const user = getCurrentUser();
+        const newStatus = currentStatus === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE';
+        try {
+          const response = await fetch('api/admin.php?action=update-customer', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify({ user_id: userId, status: newStatus })
+          });
+          const result = await response.json();
+          if (result.success) {
+            Swal.fire('Updated', 'User status changed', 'success');
+            loadCustomers();
+          }
+        } catch (error) { Swal.fire('Error', 'Update failed', 'error'); }
+      }
+
+      async function loadCategoriesTable() {
+        const user = getCurrentUser();
+        try {
+          const response = await fetch('api/admin.php?action=categories', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
+          if (result.success) {
+            const categories = result.data.categories;
+            const tbody = document.querySelector('#categories tbody');
+            tbody.innerHTML = categories.map(c => `
+            <tr>
+              <td>#${c.category_id}</td>
+              <td>${c.category_name}</td>
+              <td>${c.product_count}</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td class="action-buttons">
+                <button class="btn-danger" onclick="deleteCategory(${c.category_id})"><i class="fas fa-trash"></i></button>
+              </td>
+            </tr>
+          `).join('');
+          }
+        } catch (error) { console.error(error); }
+      }
+
+      async function deleteCategory(id) {
+        const user = getCurrentUser();
+        const confirm = await Swal.fire({
+          title: 'Delete Category?',
+          text: 'This category will be deleted permanently.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#dc3545'
+        });
+        if (!confirm.isConfirmed) return;
+
+        try {
+          const response = await fetch(`api/admin.php?action=delete-category&id=${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+          });
+          const result = await response.json();
+          if (result.success) {
+            Swal.fire('Deleted', 'Category removed.', 'success');
+            loadCategories();
+            loadCategoriesTable();
+          } else {
+            Swal.fire('Error', result.message, 'error');
+          }
+        } catch (error) { Swal.fire('Error', 'Delete failed', 'error'); }
+      }
+
+      function editProduct(id) {
         Swal.fire({
-          icon: 'error',
-          title: 'Network Error',
-          text: 'Please try again.',
+          icon: 'info',
+          title: 'Edit Product',
+          text: `Edit product #${id} (Will open edit modal)`,
           confirmButtonColor: '#dc3545'
         });
       }
-    }
 
-    async function cancelOrder(id) {
-      const result = await Swal.fire({
-        title: 'Cancel Order?',
-        text: 'Are you sure you want to cancel this order?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, cancel it!',
-        cancelButtonText: 'No'
-      });
-
-      if (!result.isConfirmed) return;
-
-      const user = getCurrentUser();
-      if (!user) return;
-
-      try {
-        const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=update-order', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${user.token}`
-          },
-          body: JSON.stringify({
-            order_id: id,
-            status: 'CANCELLED'
-          })
+      async function deleteProduct(id) {
+        const result = await Swal.fire({
+          title: 'Delete Product?',
+          text: 'Are you sure you want to delete this product? This action cannot be undone!',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#dc3545',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Yes, delete it!',
+          cancelButtonText: 'Cancel'
         });
 
-        const result = await response.json();
+        if (!result.isConfirmed) return;
 
-        if (result.success) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Order Cancelled!',
-            text: 'Order has been cancelled successfully!',
-            confirmButtonColor: '#dc3545'
-          }).then(() => {
-            // Reload orders list
-            loadOrders();
+        const user = getCurrentUser();
+        if (!user) return;
+
+        try {
+          const response = await fetch(`http://localhost/Velocity_Furniture/api/admin.php?action=delete-product&id=${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${user.token}`
+            }
           });
-        } else {
+
+          const result = await response.json();
+
+          if (result.success) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Deleted!',
+              text: 'Product has been deleted successfully!',
+              confirmButtonColor: '#dc3545'
+            }).then(() => {
+              // Reload products list
+              loadProducts();
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Failed to Delete',
+              text: result.message,
+              confirmButtonColor: '#dc3545'
+            });
+          }
+        } catch (error) {
+          console.error('Error deleting product:', error);
           Swal.fire({
             icon: 'error',
-            title: 'Failed to Cancel',
-            text: result.message,
+            title: 'Network Error',
+            text: 'Please try again.',
             confirmButtonColor: '#dc3545'
           });
         }
-      } catch (error) {
-        console.error('Error cancelling order:', error);
+      }
+
+      function viewOrder(id) {
         Swal.fire({
-          icon: 'error',
-          title: 'Network Error',
-          text: 'Please try again.',
+          icon: 'info',
+          title: 'Order Details',
+          text: `View order details #${id}`,
           confirmButtonColor: '#dc3545'
         });
       }
-    }
 
-    function viewCustomer(id) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Customer Details',
-        text: `View customer details #${id}`,
-        confirmButtonColor: '#dc3545'
-      });
-    }
+      async function confirmOrder(id) {
+        const result = await Swal.fire({
+          title: 'Confirm Order?',
+          text: 'Are you sure you want to confirm this order?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#28a745',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Yes, confirm it!',
+          cancelButtonText: 'Cancel'
+        });
 
-    function editCategory(id) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Edit Category',
-        text: `Edit category #${id}`,
-        confirmButtonColor: '#dc3545'
-      });
-    }
+        if (!result.isConfirmed) return;
 
-    function deleteCategory(id) {
-      Swal.fire({
-        title: 'Delete Category?',
-        text: 'Delete this category? All products in this category will be affected.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-      }).then((result) => {
-        if (result.isConfirmed) {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        try {
+          const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=update-order', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify({
+              order_id: id,
+              status: 'CONFIRMED'
+            })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Order Confirmed!',
+              text: 'Order has been confirmed successfully!',
+              confirmButtonColor: '#dc3545'
+            }).then(() => {
+              // Reload orders list
+              loadOrders();
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Failed to Confirm',
+              text: result.message,
+              confirmButtonColor: '#dc3545'
+            });
+          }
+        } catch (error) {
+          console.error('Error confirming order:', error);
           Swal.fire({
-            icon: 'success',
-            title: 'Deleted!',
-            text: `Category #${id} has been deleted!`,
+            icon: 'error',
+            title: 'Network Error',
+            text: 'Please try again.',
             confirmButtonColor: '#dc3545'
           });
         }
+      }
+
+      async function cancelOrder(id) {
+        const result = await Swal.fire({
+          title: 'Cancel Order?',
+          text: 'Are you sure you want to cancel this order?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#dc3545',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Yes, cancel it!',
+          cancelButtonText: 'No'
+        });
+
+        if (!result.isConfirmed) return;
+
+        const user = getCurrentUser();
+        if (!user) return;
+
+        try {
+          const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=update-order', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify({
+              order_id: id,
+              status: 'CANCELLED'
+            })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Order Cancelled!',
+              text: 'Order has been cancelled successfully!',
+              confirmButtonColor: '#dc3545'
+            }).then(() => {
+              // Reload orders list
+              loadOrders();
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Failed to Cancel',
+              text: result.message,
+              confirmButtonColor: '#dc3545'
+            });
+          }
+        } catch (error) {
+          console.error('Error cancelling order:', error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Network Error',
+            text: 'Please try again.',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+
+      function viewCustomer(id) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Customer Details',
+          text: `View customer details #${id}`,
+          confirmButtonColor: '#dc3545'
+        });
+      }
+
+      function editCategory(id) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Edit Category',
+          text: `Edit category #${id}`,
+          confirmButtonColor: '#dc3545'
+        });
+      }
+
+      // Mobile menu
+      const menuOpenButton = document.querySelector("#menu-open-button");
+      const menuCloseButton = document.querySelector("#menu-close-button");
+
+      menuOpenButton?.addEventListener("click", () => {
+        document.body.classList.toggle("show-mobile-menu");
       });
-    }
 
-    // Mobile menu
-    const menuOpenButton = document.querySelector("#menu-open-button");
-    const menuCloseButton = document.querySelector("#menu-close-button");
-
-    menuOpenButton?.addEventListener("click", () => {
-      document.body.classList.toggle("show-mobile-menu");
-    });
-
-    menuCloseButton?.addEventListener("click", () => menuOpenButton.click());
-  </script>
+      menuCloseButton?.addEventListener("click", () => menuOpenButton.click());
+    </script>
 </body>
 
 </html>

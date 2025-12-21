@@ -73,6 +73,8 @@ img {
    ======================================== */
 header {
   position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   z-index: 5;
   background-color: #410445;

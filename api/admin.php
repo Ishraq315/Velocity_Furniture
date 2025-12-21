@@ -298,7 +298,8 @@ function getReports($db) {
  * Add new product
  */
 function addProduct($db) {
-    $data = getRequestBody();
+    // For file uploads, use $_POST instead of getRequestBody()
+    $data = !empty($_POST) ? $_POST : getRequestBody();
 
     // Validate required fields
     $required = ['product_name', 'category_id', 'price', 'stock_quantity'];
@@ -308,13 +309,29 @@ function addProduct($db) {
         sendResponse(false, 'Missing required fields: ' . implode(', ', $missing), null, 400);
     }
 
-    // Validate inputs
-    if ($data['price'] <= 0) {
-        sendResponse(false, 'Price must be greater than 0', null, 400);
+    $imageUrl = 'image/placeholder.png'; // Default image
+
+    // Check if category exists before proceeding
+    $catStmt = $db->prepare("SELECT category_id FROM categories WHERE category_id = :cat_id");
+    $catStmt->execute([':cat_id' => (int)$data['category_id']]);
+    if ($catStmt->rowCount() === 0) {
+        sendResponse(false, 'Invalid category selected. Category does not exist.', null, 400);
     }
 
-    if ($data['stock_quantity'] < 0) {
-        sendResponse(false, 'Stock quantity cannot be negative', null, 400);
+    // Handle File Upload
+    if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] === 0) {
+        $file = $_FILES['product_image'];
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        
+        if (in_array($file['type'], $allowedTypes)) {
+            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $fileName = uniqid('prod_') . '.' . $extension;
+            $uploadPath = '../image/' . $fileName;
+            
+            if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
+                $imageUrl = 'image/' . $fileName;
+            }
+        }
     }
 
     try {
@@ -329,11 +346,10 @@ function addProduct($db) {
             ':category_id' => (int)$data['category_id'],
             ':price' => (float)$data['price'],
             ':stock_quantity' => (int)$data['stock_quantity'],
-            ':image_url' => isset($data['image_url']) ? sanitizeInput($data['image_url']) : ''
+            ':image_url' => $imageUrl
         ]);
 
         $productId = $db->lastInsertId();
-
         sendResponse(true, 'Product added successfully', ['product_id' => $productId], 201);
 
     } catch (PDOException $e) {

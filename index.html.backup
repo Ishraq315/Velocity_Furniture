@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VELOCITY - Furniture Website</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header>
+    <nav class="navber section-content">
+      <a href="#" class="nav-logo">
+        <h2 class="logo-text">VELOCITY</h2>
+      </a>
+      <ul class="nav-menu">
+        <button id="menu-close-button" class="fas fa-times"></button>
+        <li class="nav-item"><a href="#" class="nav-link">Home</a></li>
+        <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
+        <li class="nav-item"><a href="#product" class="nav-link">Product</a></li>
+        <li class="nav-item"><a href="#reviews" class="nav-link">Reviews</a></li>
+        <li class="nav-item"><a href="#gallery" class="nav-link">Gallery</a></li>
+        <li class="nav-item"><a href="#contact" class="nav-link">Contact</a></li>
+        <li class="nav-item">
+          <a href="cart.html" class="nav-link cart-list-btn">
+            <i class="fa-solid fa-cart-shopping"></i> Cart
+            <span id="cart-badge" class="cart-badge">0</span>
+          </a>
+        </li>
+          <!-- Login/User Section - ADD THIS -->
+           <li class="nav-item" id="auth-section">
+      </li>
+      </ul>
+      <button id="menu-open-button" class="fas fa-bars"></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="section-content">
+        <div class="hero-details">
+          <h2 class="title">Best Furniture</h2>
+          <h3 class="subtitle">Save your money and time</h3>
+          <p class="description">Welcome to our website, where we provide the best furnitures</p>
+          <div class="buttons">
+            <a href="#product" class="button order-now">Shop now</a>
+            <a href="#contact" class="button contact-us">Contact Us</a>
+          </div>
+        </div>
+        <div class="hero-image-wrapper">
+          <img src="image/sofa-logo.png" alt="Hero" class="hero-image">
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+      <div class="section-content">
+        <div class="about-image-wrapper">
+          <img src="image/chair-logoo.png" alt="About" class="about-image">
+        </div>
+        <div class="about-details">
+          <h2 class="section-title">About Us</h2>
+          <p class="text">Welcome to VELOCITY, where comfort meets craftsmanship. We provide premium quality furniture that transforms your house into a home.</p>
+          <div class="social-link-list">
+            <a href="#" class="social-link"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Section -->
+    <section class="product-section" id="product">
+      <h2 class="section-title">Our Products</h2>
+      <div class="section-content">
+        <ul class="product-list" id="product-list">
+          <!-- Products will be loaded dynamically from API -->
+        </ul>
+
+          <!-- Office Table -->
+          <li class="product-item" data-id="9" data-name="Office Table" data-price="11000" data-image="image/officetable.png">
+            <img src="image/officetable.png" alt="Office Table" class="product-image" />
+            <h3 class="name">Office Table</h3>
+            <p class="text">Price: ৳11,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+
+          <!-- Beds -->
+          <li class="product-item" data-id="10" data-name="King Size Bed" data-price="19000" data-image="image/bed.png">
+            <img src="image/bed.png" alt="Bed" class="product-image" />
+            <h3 class="name">King Size Bed</h3>
+            <p class="text">Price: ৳19,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+
+          <li class="product-item" data-id="11" data-name="Queen Size Bed" data-price="18000" data-image="image/bed1.png">
+            <img src="image/bed1.png" alt="Bed" class="product-image" />
+            <h3 class="name">Queen Size Bed</h3>
+            <p class="text">Price: ৳18,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+
+          <li class="product-item" data-id="12" data-name="Single Bed" data-price="17000" data-image="image/bed3.png">
+            <img src="image/bed3.png" alt="Bed" class="product-image" />
+            <h3 class="name">Single Bed</h3>
+            <p class="text">Price: ৳17,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+
+          <!-- Book Shelf -->
+          <li class="product-item" data-id="13" data-name="Book Shelf" data-price="12000" data-image="image/shelf1.png">
+            <img src="image/shelf1.png" alt="Book Shelf" class="product-image" />
+            <h3 class="name">Book Shelf</h3>
+            <p class="text">Price: ৳12,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+
+          <!-- Wardrobes -->
+          <li class="product-item" data-id="14" data-name="Wardrobe Standard" data-price="18000" data-image="image/wardrop.png">
+            <img src="image/wardrop.png" alt="Wardrobe" class="product-image" />
+            <h3 class="name">Wardrobe Standard</h3>
+            <p class="text">Price: ৳18,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+
+          <li class="product-item" data-id="15" data-name="Wardrobe Premium" data-price="20000" data-image="image/wardrop1.png">
+            <img src="image/wardrop1.png" alt="Wardrobe" class="product-image" />
+            <h3 class="name">Wardrobe Premium</h3>
+            <p class="text">Price: ৳20,000</p>
+            <button class="add-to-cart-btn">Add to Cart</button>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="reviews-section" id="reviews">
+      <h2 class="section-title">Reviews</h2>
+      <div class="section-content">
+        <div class="slider-container swiper">
+          <div class="slider-wrapper">
+            <ul class="reviews-list swiper-wrapper">
+              <li class="review swiper-slide">
+                <img src="image/person1.jpg" alt="user" class="user-image">
+                <h3 class="name">Tanjil</h3>
+                <i class="feedback">"Easily found furniture that matched my interior aesthetic, their attention to design details really sets them apart!"</i>
+              </li>
+              <li class="review swiper-slide">
+                <img src="image/person2.jpg" alt="user" class="user-image">
+                <h3 class="name">Ahnaf</h3>
+                <i class="feedback">"So impressed with the quality of the bed, It's exactly as pictured in website and feels very sturdy!"</i>
+              </li>
+              <li class="review swiper-slide">
+                <img src="image/person3.jpg" alt="user" class="user-image">
+                <h3 class="name">Rajkumar</h3>
+                <i class="feedback">"I loved the variety of styles they offer, from modern minimalist to classic wooden pieces!"</i>
+              </li>
+              <li class="review swiper-slide">
+                <img src="image/person4.jpg" alt="user" class="user-image">
+                <h3 class="name">Ashiq</h3>
+                <i class="feedback">"Fully satisfied, I would highly recommend Velocity to anyone looking for stylish and well-made furniture"</i>
+              </li>
+              <li class="review swiper-slide">
+                <img src="image/person5.jpg" alt="user" class="user-image">
+                <h3 class="name">Rafeh</h3>
+                <i class="feedback">"The prices of furnitures are reasonable for the quality you receive, and the customer service is top-notch too!"</i>
+              </li>
+              <li class="review swiper-slide">
+                <img src="image/person6.jpg" alt="user" class="user-image">
+                <h3 class="name">Abdullah</h3>
+                <i class="feedback">"Elegantly crafted and irresistibly cozy, the sofa was love at first sit!"</i>
+              </li>
+            </ul>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-slide-button swiper-button-prev"></div>
+            <div class="swiper-slide-button swiper-button-next"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery-section" id="gallery">
+      <h2 class="section-title">Gallery</h2>
+      <div class="section-content">
+        <ul class="gallery-list">
+          <li class="gallery-item"><img src="image/image1.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image2.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image3.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image4.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image5.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image6.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image7.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image8.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image9.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image10.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image11.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image12.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image13.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image14.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image15.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image16.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image17.jpg" alt="Gallery" class="gallery-image"></li>
+          <li class="gallery-item"><img src="image/image18.jpg" alt="Gallery" class="gallery-image"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+      <h2 class="section-title">Contact Us</h2>
+      <div class="section-content">
+        <ul class="contact-info-list">
+          <li class="contact-info">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <p>Chattogram, Bangladesh</p>
+          </li>
+          <li class="contact-info">
+            <i class="fa-regular fa-envelope"></i>
+            <p>info@velocity.com</p>
+          </li>
+          <li class="contact-info">
+            <i class="fa-solid fa-phone"></i>
+            <p>+880 181-XXXXXXX</p>
+          </li>
+          <li class="contact-info">
+            <i class="fa-regular fa-clock"></i>
+            <p>Sunday - Friday: 9:00 AM - 5:00 PM</p>
+          </li>
+          <li class="contact-info">
+            <i class="fa-regular fa-clock"></i>
+            <p>Saturday: Closed</p>
+          </li>
+          <li class="contact-info">
+            <i class="fa-solid fa-globe"></i>
+            <p>www.velocity.com</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+      <div class="section-content">
+        <p class="copyright-text">© 2025 VELOCITY Furniture Shop</p>
+        <div class="social-link-list">
+          <a href="#" class="social-link"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+        <p class="policy-text">
+          <a href="#" class="policy-link">Privacy Policy</a>
+          <span class="separator">•</span>
+          <a href="#" class="policy-link">Refund Policy</a>
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  
+  <!-- ADD THIS LINE -->
+  <script src="auth.js"></script>
+
+  <script>
+    // Mobile Menu Toggle
+    const menuOpenButton = document.querySelector("#menu-open-button");
+    const menuCloseButton = document.querySelector("#menu-close-button");
+
+    menuOpenButton.addEventListener("click", () => {
+      document.body.classList.toggle("show-mobile-menu");
+    });
+
+    menuCloseButton.addEventListener("click", () => menuOpenButton.click());
+
+    // Swiper Initialization
+    const swiper = new Swiper('.slider-wrapper', {
+      loop: true,
+      grabCursor: true,
+      spaceBetween: 25,
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+        dynamicBullets: true,
+      },
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+      },
+      breakpoints: {
+        0: { slidesPerView: 1 },
+        768: { slidesPerView: 2 },
+        1024: { slidesPerView: 3 }
+      }
+    });
+
+    // Local Cart Management
+    class CartManager {
+      constructor() {
+        this.cartKey = 'velocityCart';
+        this.cart = this.loadCart();
+      }
+
+      loadCart() {
+        const saved = localStorage.getItem(this.cartKey);
+        return saved ? JSON.parse(saved) : [];
+      }
+
+      saveCart() {
+        localStorage.setItem(this.cartKey, JSON.stringify(this.cart));
+      }
+
+      addItem(product) {
+        const existing = this.cart.find(item => item.product_id == product.product_id);
+        
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          this.cart.push({
+            product_id: product.product_id,
+            product_name: product.product_name,
+            price: parseFloat(product.price),
+            image: product.image,
+            quantity: 1
+          });
+        }
+        
+        this.saveCart();
+        return this.cart;
+      }
+
+      getTotalItems() {
+        return this.cart.reduce((total, item) => total + item.quantity, 0);
+      }
+
+      getItems() {
+        return this.cart;
+      }
+    }
+
+    const cartManager = new CartManager();
+
+    // Update cart badge from localStorage
+    function updateCartBadge() {
+      const totalItems = cartManager.getTotalItems();
+      const badge = document.getElementById('cart-badge');
+      if (badge) {
+        badge.textContent = totalItems;
+        badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
+      }
+    }
+
+    // Add to Cart functionality using localStorage
+    function attachCartListeners() {
+      document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+        button.addEventListener('click', function() {
+          const productItem = this.closest('.product-item');
+          const productId = productItem.getAttribute('data-id');
+          const productName = productItem.getAttribute('data-name');
+          const productPrice = parseFloat(productItem.getAttribute('data-price'));
+          const productImage = productItem.getAttribute('data-image');
+
+          const product = {
+            product_id: parseInt(productId),
+            product_name: productName,
+            price: productPrice,
+            image: productImage
+          };
+
+          cartManager.addItem(product);
+          alert(`✅ ${productName} added to cart!`);
+          updateCartBadge();
+        });
+      });
+    }
+
+    // Initialize cart badge on page load
+    updateCartBadge();
+
+    // Load products from API
+    loadProducts();
+
+    // API Functions
+    async function loadProducts() {
+      try {
+        const response = await fetch('http://localhost/Web_furniture/api/products.php?action=list');
+        const result = await response.json();
+
+        if (result.success) {
+          displayProducts(result.data);
+        } else {
+          console.error('Failed to load products:', result.message);
+          // Fallback to demo products if API fails
+          loadDemoProducts();
+        }
+      } catch (error) {
+        console.error('Error loading products:', error);
+        loadDemoProducts();
+      }
+    }
+
+    function displayProducts(products) {
+      const productList = document.getElementById('product-list');
+      productList.innerHTML = '';
+
+      products.forEach(product => {
+        const productItem = document.createElement('li');
+        productItem.className = 'product-item';
+        productItem.setAttribute('data-id', product.product_id);
+        productItem.setAttribute('data-name', product.product_name);
+        productItem.setAttribute('data-price', product.final_price || product.price);
+        productItem.setAttribute('data-image', product.main_image);
+
+        productItem.innerHTML = `
+          <img src="${product.main_image}" alt="${product.product_name}" class="product-image" />
+          <h3 class="name">${product.product_name}</h3>
+          <p class="text">Price: ৳${(product.final_price || product.price).toLocaleString()}</p>
+          <button class="add-to-cart-btn">Add to Cart</button>
+        `;
+
+        productList.appendChild(productItem);
+      });
+
+      // Re-attach event listeners for new buttons
+      attachCartListeners();
+    }
+
+    function loadDemoProducts() {
+      const demoProducts = [
+        { product_id: 1, product_name: 'Modern Sofa', price: 16000, main_image: 'image/sofaa.png' },
+        { product_id: 2, product_name: 'Classic Sofa', price: 15000, main_image: 'image/sofa1.png' },
+        { product_id: 3, product_name: 'Wooden Table', price: 10000, main_image: 'image/table1.png' },
+        { product_id: 4, product_name: 'Modern Table', price: 9000, main_image: 'image/table.png' },
+        { product_id: 5, product_name: 'Office Chair', price: 7000, main_image: 'image/chair.png' },
+        { product_id: 6, product_name: 'Dining Chair', price: 8000, main_image: 'image/chair1.png' },
+        { product_id: 7, product_name: 'Dining Set Premium', price: 15000, main_image: 'image/diningset.png' },
+        { product_id: 8, product_name: 'Dining Set Deluxe', price: 16000, main_image: 'image/diningset1.png' }
+      ];
+      displayProducts(demoProducts);
+    }
+
+    // Initialize cart badge on page load
+    updateCartBadge();
+
+    // Load products from API
+    loadProducts();
+  </script>
+</body>
+</html>

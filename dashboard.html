@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard - VELOCITY</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* Fix navbar overlap - body padding for fixed header */
+    body.dashboard-page {
+      padding-top: 90px !important;
+      margin: 0;
+    }
+
+    /* Ensure header stays on top */
+    header {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      z-index: 1000 !important;
+    }
+
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto 50px;
+      padding: 0 20px;
+    }
+
+    .dashboard-header {
+      background: linear-gradient(135deg, #410445 0%, #6a0572 100%);
+      color: white;
+      padding: 40px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .dashboard-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .dashboard-header p {
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+
+    .dashboard-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 12px 25px;
+      background: white;
+      border: 2px solid #410445;
+      color: #410445;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+
+    .tab-btn:hover {
+      background: #410445;
+      color: white;
+    }
+
+    .tab-btn.active {
+      background: #410445;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-card i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: #410445;
+    }
+
+    .stat-card h3 {
+      font-size: 2rem;
+      color: #410445;
+      margin-bottom: 5px;
+    }
+
+    .stat-card p {
+      color: #666;
+      font-size: 1rem;
+    }
+
+    .info-card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      margin-bottom: 25px;
+    }
+
+    .info-card h3 {
+      color: #410445;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f3961c;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-row label {
+      font-weight: 600;
+      color: #555;
+    }
+
+    .info-row span {
+      color: #333;
+    }
+
+    .btn-edit {
+      background: #f3961c;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-top: 15px;
+    }
+
+    .btn-edit:hover {
+      background: #d47e0a;
+      transform: translateY(-2px);
+    }
+
+    .order-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      border-left: 5px solid #410445;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .order-id {
+      font-weight: 700;
+      color: #410445;
+      font-size: 1.2rem;
+    }
+
+    .order-status {
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #d1ecf1; color: #0c5460; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-shipped { background: #d4edda; color: #155724; }
+    .status-delivered { background: #28a745; color: white; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+
+    .order-items {
+      margin: 15px 0;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .order-total {
+      text-align: right;
+      margin-top: 15px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #410445;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state i {
+      font-size: 5rem;
+      margin-bottom: 20px;
+      color: #ddd;
+    }
+
+    .empty-state h3 {
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .empty-state a {
+      display: inline-block;
+      padding: 12px 30px;
+      background: #410445;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      margin-top: 20px;
+      transition: all 0.3s;
+    }
+
+    .empty-state a:hover {
+      background: #f3961c;
+    }
+
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 25px;
+    }
+
+    .wishlist-item {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .wishlist-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .wishlist-item img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .wishlist-info {
+      padding: 20px;
+    }
+
+    .wishlist-info h4 {
+      color: #410445;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .wishlist-info p {
+      color: #f3961c;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+
+    .wishlist-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .wishlist-actions button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-add-cart {
+      background: #410445;
+      color: white;
+    }
+
+    .btn-add-cart:hover {
+      background: #f3961c;
+    }
+
+    .btn-remove {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-remove:hover {
+      background: #c82333;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .order-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+  <!-- Header Navigation -->
+  <header>
+    <nav class="navber section-content">
+      <a href="index.html" class="nav-logo">
+        <h2 class="logo-text">VELOCITY</h2>
+      </a>
+      <ul class="nav-menu">
+        <button id="menu-close-button" class="fas fa-times"></button>
+        <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+        <li class="nav-item"><a href="index.html#product" class="nav-link">Products</a></li>
+        <li class="nav-item"><a href="cart.html" class="nav-link">Cart</a></li>
+        <li class="nav-item" id="auth-section"></li>
+      </ul>
+      <button id="menu-open-button" class="fas fa-bars"></button>
+    </nav>
+  </header>
+
+  <div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+      <h1><i class="fas fa-user-circle"></i> My Dashboard</h1>
+      <p id="welcome-text">Welcome back! Manage your orders, profile, and wishlist.</p>
+    </div>
+
+    <!-- Dashboard Tabs -->
+    <div class="dashboard-tabs">
+      <button class="tab-btn active" onclick="showTab('overview')">
+        <i class="fas fa-chart-line"></i> Overview
+      </button>
+      <button class="tab-btn" onclick="showTab('orders')">
+        <i class="fas fa-shopping-bag"></i> My Orders
+      </button>
+      <button class="tab-btn" onclick="showTab('profile')">
+        <i class="fas fa-user"></i> Profile
+      </button>
+      <button class="tab-btn" onclick="showTab('wishlist')">
+        <i class="fas fa-heart"></i> Wishlist
+      </button>
+      <button class="tab-btn" onclick="showTab('addresses')">
+        <i class="fas fa-map-marker-alt"></i> Addresses
+      </button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div id="overview" class="tab-content active">
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <i class="fas fa-shopping-bag"></i>
+          <h3 id="total-orders">0</h3>
+          <p>Total Orders</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-truck"></i>
+          <h3 id="pending-orders">0</h3>
+          <p>Pending Orders</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-heart"></i>
+          <h3 id="wishlist-count">0</h3>
+          <p>Wishlist Items</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-money-bill-wave"></i>
+          <h3 id="total-spent">৳0</h3>
+          <p>Total Spent</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="orders" class="tab-content">
+      <div id="orders-list">
+        <!-- Orders will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="profile" class="tab-content">
+      <div class="info-card">
+        <h3><i class="fas fa-user"></i> Personal Information</h3>
+        <div class="info-row">
+          <label>Full Name:</label>
+          <span id="profile-name">-</span>
+        </div>
+        <div class="info-row">
+          <label>Username:</label>
+          <span id="profile-username">-</span>
+        </div>
+        <div class="info-row">
+          <label>Email:</label>
+          <span id="profile-email">-</span>
+        </div>
+        <div class="info-row">
+          <label>Phone:</label>
+          <span id="profile-phone">-</span>
+        </div>
+        <div class="info-row">
+          <label>Member Since:</label>
+          <span id="profile-created">-</span>
+        </div>
+        <button class="btn-edit" onclick="Swal.fire({icon: 'info', title: 'Coming Soon', text: 'Edit profile feature coming soon!', confirmButtonColor: '#410445'})">
+          <i class="fas fa-edit"></i> Edit Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- Wishlist Tab -->
+    <div id="wishlist" class="tab-content">
+      <div id="wishlist-grid" class="wishlist-grid">
+        <!-- Wishlist items will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Addresses Tab -->
+    <div id="addresses" class="tab-content">
+      <div class="info-card">
+        <h3><i class="fas fa-map-marker-alt"></i> Saved Addresses</h3>
+        <div class="empty-state">
+          <i class="fas fa-map-marked-alt"></i>
+          <h3>No Saved Addresses</h3>
+          <p>Add your delivery address for faster checkout</p>
+          <a href="#" onclick="Swal.fire({icon: 'info', title: 'Coming Soon', text: 'Add address feature coming soon!', confirmButtonColor: '#410445'}); return false;">
+            <i class="fas fa-plus"></i> Add New Address
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // Check if user is logged in
+    window.addEventListener('DOMContentLoaded', function() {
+      const user = getCurrentUser();
+      
+      if (!user) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Login Required',
+          text: 'Please login to access your dashboard',
+          confirmButtonText: 'Go to Login',
+          confirmButtonColor: '#410445'
+        }).then(() => {
+          window.location.href = 'login.html';
+        });
+        return;
+      }
+
+      // Update welcome message
+      document.getElementById('welcome-text').textContent = 
+        `Welcome back, ${user.fullName || user.username}! Manage your orders, profile, and wishlist.`;
+
+      // Load dashboard data
+      loadDashboardData(user);
+    });
+
+    function showTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      // Remove active class from all buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      // Show selected tab
+      document.getElementById(tabName).classList.add('active');
+
+      // Add active class to clicked button
+      event.target.closest('.tab-btn').classList.add('active');
+    }
+
+    async function loadDashboardData(user) {
+      try {
+        // Load profile data from API
+        const profileResponse = await fetch('api/auth.php?action=profile', {
+          headers: {
+            'Authorization': `Bearer ${user.token}`
+          }
+        });
+
+        const profileResult = await profileResponse.json();
+        if (profileResult.success) {
+          const profile = profileResult.data;
+          document.getElementById('profile-name').textContent = profile.full_name || '-';
+          document.getElementById('profile-username').textContent = profile.username || '-';
+          document.getElementById('profile-email').textContent = profile.email || '-';
+          document.getElementById('profile-phone').textContent = profile.phone || '-';
+          document.getElementById('profile-created').textContent =
+            profile.created_at ? new Date(profile.created_at).toLocaleDateString() : '-';
+        }
+
+        // Load orders from API
+        const ordersResponse = await fetch('api/orders.php?action=list', {
+          headers: {
+            'Authorization': `Bearer ${user.token}`
+          }
+        });
+
+        const ordersResult = await ordersResponse.json();
+        let orders = [];
+        if (ordersResult.success) {
+          orders = ordersResult.data || [];
+        }
+
+        // Update stats
+        document.getElementById('total-orders').textContent = orders.length;
+        document.getElementById('pending-orders').textContent =
+          orders.filter(o => (o.order_status || o.status || 'PENDING') !== 'DELIVERED').length;
+        document.getElementById('total-spent').textContent =
+          '৳' + orders.reduce((sum, o) => sum + parseFloat(o.final_amount || o.total_amount || 0), 0).toLocaleString();
+
+        // Load orders
+        loadOrders(orders);
+
+        // Load wishlist (for now, empty)
+        loadWishlist();
+
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        // Fallback to demo data if API fails
+        loadDemoDashboardData(user);
+      }
+    }
+
+    function loadDemoDashboardData(user) {
+      // Load profile data
+      document.getElementById('profile-name').textContent = user.fullName || '-';
+      document.getElementById('profile-username').textContent = user.username || '-';
+      document.getElementById('profile-email').textContent = user.email || '-';
+      document.getElementById('profile-phone').textContent = user.phone || '-';
+      document.getElementById('profile-created').textContent =
+        user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-';
+
+      // Load demo orders
+      const demoOrders = [
+        {
+          order_id: 'ORD-001',
+          order_date: '2025-12-01',
+          status: 'DELIVERED',
+          total_amount: 16000,
+          items: [
+            { product_name: 'Modern Sofa', quantity: 1, price: 16000 }
+          ]
+        },
+        {
+          order_id: 'ORD-002',
+          order_date: '2025-12-03',
+          status: 'SHIPPED',
+          total_amount: 14000,
+          items: [
+            { product_name: 'Office Chair', quantity: 2, price: 7000 }
+          ]
+        }
+      ];
+
+      // Update stats
+      document.getElementById('total-orders').textContent = demoOrders.length;
+      document.getElementById('pending-orders').textContent =
+        demoOrders.filter(o => o.status !== 'DELIVERED' && o.status !== 'CANCELLED').length;
+      document.getElementById('total-spent').textContent =
+        '৳' + demoOrders.reduce((sum, o) => sum + o.total_amount, 0).toLocaleString();
+
+      // Load orders
+      loadOrders(demoOrders);
+
+      // Load wishlist
+      loadWishlist();
+    }
+
+    function loadOrders(orders) {
+      const ordersList = document.getElementById('orders-list');
+      
+      if (!orders || orders.length === 0) {
+        ordersList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-shopping-bag"></i>
+            <h3>No Orders Yet</h3>
+            <p>Start shopping to see your orders here</p>
+            <a href="index.html#product">Browse Products</a>
+          </div>
+        `;
+        return;
+      }
+
+      ordersList.innerHTML = orders.map(order => {
+        const items = order.items && Array.isArray(order.items) ? order.items : [];
+        
+        return `
+        <div class="order-card">
+          <div class="order-header">
+            <div>
+              <div class="order-id">${order.order_number}</div>
+              <small style="color: #999;">Ordered on ${order.created_at ? new Date(order.created_at).toLocaleDateString('en-BD') : 'N/A'}</small>
+            </div>
+            <span class="order-status status-${(order.order_status || 'PENDING').toLowerCase()}">
+              ${(order.order_status || 'PENDING').toUpperCase()}
+            </span>
+          </div>
+          <div class="order-items">
+            ${items.length > 0 ? items.map(item => `
+              <div class="order-item">
+                <span>${item.product_name} x ${item.quantity}</span>
+                <span>৳${(parseFloat(item.unit_price || 0) * parseFloat(item.quantity || 1)).toLocaleString()}</span>
+              </div>
+            `).join('') : '<p style="color:#999;">No items found</p>'}
+          </div>
+          <div class="order-total">
+            <strong>Total: ৳${(order.final_amount || order.total_amount || 0).toLocaleString()}</strong>
+          </div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    function loadWishlist() {
+      // Demo wishlist (in real app, this comes from database)
+      const wishlistItems = [
+        { id: 1, name: 'King Size Bed', price: 19000, image: 'image/bed.png' },
+        { id: 2, name: 'Wardrobe Premium', price: 20000, image: 'image/wardrop1.png' }
+      ];
+
+      document.getElementById('wishlist-count').textContent = wishlistItems.length;
+
+      const wishlistGrid = document.getElementById('wishlist-grid');
+
+      if (wishlistItems.length === 0) {
+        wishlistGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <i class="fas fa-heart"></i>
+            <h3>Your Wishlist is Empty</h3>
+            <p>Save your favorite items for later</p>
+            <a href="index.html#product">Browse Products</a>
+          </div>
+        `;
+        return;
+      }
+
+      wishlistGrid.innerHTML = wishlistItems.map(item => `
+        <div class="wishlist-item">
+          <img src="${item.image}" alt="${item.name}">
+          <div class="wishlist-info">
+            <h4>${item.name}</h4>
+            <p>৳${item.price.toLocaleString()}</p>
+            <div class="wishlist-actions">
+              <button class="btn-add-cart" onclick="addToCartFromWishlist(${item.id})">
+                <i class="fas fa-cart-plus"></i> Add to Cart
+              </button>
+              <button class="btn-remove" onclick="removeFromWishlist(${item.id})">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCartFromWishlist(itemId) {
+      Swal.fire({
+        icon: 'success',
+        title: 'Added to Cart!',
+        text: 'Feature will be fully functional with backend',
+        timer: 2000,
+        showConfirmButton: false
+      });
+    }
+
+    function removeFromWishlist(itemId) {
+      Swal.fire({
+        title: 'Remove from Wishlist?',
+        text: 'Are you sure you want to remove this item?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, remove it!',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Removed!',
+            text: 'Item has been removed from wishlist.',
+            timer: 1500,
+            showConfirmButton: false
+          });
+          loadWishlist();
+        }
+      });
+    }
+
+    // Mobile menu
+    const menuOpenButton = document.querySelector("#menu-open-button");
+    const menuCloseButton = document.querySelector("#menu-close-button");
+
+    menuOpenButton.addEventListener("click", () => {
+      document.body.classList.toggle("show-mobile-menu");
+    });
+
+    menuCloseButton.addEventListener("click", () => menuOpenButton.click());
+  </script>
+</body>
+</html>

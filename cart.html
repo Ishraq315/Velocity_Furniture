@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Cart - VELOCITY</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body { 
+      font-family: 'Poppins', Arial, sans-serif; 
+      background-color: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #410445;
+    }
+
+    h1 {
+      color: #410445;
+      font-size: 2rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #410445;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      transition: 0.3s;
+    }
+
+    .back-link:hover {
+      background: #f3961c;
+      color: #410445;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+
+    th {
+      background: #410445;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quantity-controls button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: #410445;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+
+    .quantity-controls button:hover {
+      background: #f3961c;
+      color: #410445;
+    }
+
+    .quantity-controls span {
+      min-width: 30px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .remove-btn {
+      padding: 8px 15px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .remove-btn:hover {
+      background: #c82333;
+    }
+
+    .cart-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: #faf4f5;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .total-price {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #410445;
+    }
+
+    .cart-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .purchase-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .purchase-btn:hover {
+      background: #218838;
+    }
+
+    .clear-btn {
+      background: #dc3545;
+      color: white;
+    }
+
+    .clear-btn:hover {
+      background: #c82333;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-cart i {
+      font-size: 5rem;
+      color: #ccc;
+      margin-bottom: 20px;
+    }
+
+    .empty-cart h2 {
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .empty-cart a {
+      display: inline-block;
+      padding: 12px 30px;
+      background: #410445;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      transition: 0.3s;
+    }
+
+    .empty-cart a:hover {
+      background: #f3961c;
+      color: #410445;
+    }
+
+    @media screen and (max-width: 768px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead tr {
+        display: none;
+      }
+
+      tr {
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+      }
+
+      td {
+        text-align: right;
+        padding: 10px;
+        position: relative;
+        padding-left: 50%;
+        border: none;
+      }
+
+      td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        font-weight: bold;
+        text-align: left;
+      }
+
+      .cart-summary {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .cart-actions {
+        width: 100%;
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fa-solid fa-cart-shopping"></i> Your Shopping Cart</h1>
+      <a href="index.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+      </a>
+    </div>
+
+    <div id="cart-content">
+      <!-- Cart items will be loaded here -->
+    </div>
+  </div>
+
+  <script>
+    // Local Cart Management with localStorage
+    class CartManager {
+      constructor() {
+        this.cartKey = 'velocityCart';
+        this.cart = this.loadCart();
+      }
+
+      loadCart() {
+        const saved = localStorage.getItem(this.cartKey);
+        return saved ? JSON.parse(saved) : [];
+      }
+
+      saveCart() {
+        localStorage.setItem(this.cartKey, JSON.stringify(this.cart));
+      }
+
+      addItem(product) {
+        const existing = this.cart.find(item => item.product_id === product.product_id);
+        
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          this.cart.push({
+            product_id: product.product_id,
+            product_name: product.product_name,
+            price: product.price,
+            image: product.image,
+            quantity: 1
+          });
+        }
+        
+        this.saveCart();
+        return this.cart;
+      }
+
+      updateQuantity(productId, quantity) {
+        const item = this.cart.find(item => item.product_id === productId);
+        if (item) {
+          if (quantity <= 0) {
+            this.removeItem(productId);
+          } else {
+            item.quantity = quantity;
+            this.saveCart();
+          }
+        }
+        return this.cart;
+      }
+
+      removeItem(productId) {
+        this.cart = this.cart.filter(item => item.product_id !== productId);
+        this.saveCart();
+        return this.cart;
+      }
+
+      clearCart() {
+        this.cart = [];
+        this.saveCart();
+        return this.cart;
+      }
+
+      getTotal() {
+        return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+      }
+
+      getItems() {
+        return this.cart;
+      }
+    }
+
+    const cartManager = new CartManager();
+
+    // Display Cart
+    function displayCart() {
+      const cartItems = cartManager.getItems();
+      const cartContent = document.getElementById('cart-content');
+      
+      if (cartItems.length === 0) {
+        cartContent.innerHTML = `
+          <div class="empty-cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <h2>Your cart is empty</h2>
+            <p style="color: #999; margin-bottom: 30px;">Looks like you haven't added any items yet.</p>
+            <a href="index.html">
+              <i class="fa-solid fa-shop"></i> Start Shopping
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      let tableHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Subtotal</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      cartItems.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        tableHTML += `
+          <tr>
+            <td data-label="Product">
+              <img src="${item.image || 'https://via.placeholder.com/80'}" alt="${item.product_name}">
+            </td>
+            <td data-label="Name"><strong>${item.product_name}</strong></td>
+            <td data-label="Price">৳${item.price.toLocaleString()}</td>
+            <td data-label="Quantity">
+              <div class="quantity-controls">
+                <button onclick="updateQty(${item.product_id}, ${item.quantity - 1})">-</button>
+                <span>${item.quantity}</span>
+                <button onclick="updateQty(${item.product_id}, ${item.quantity + 1})">+</button>
+              </div>
+            </td>
+            <td data-label="Subtotal"><strong>৳${subtotal.toLocaleString()}</strong></td>
+            <td data-label="Action">
+              <button class="remove-btn" onclick="removeFromCart(${item.product_id})">
+                <i class="fa-solid fa-trash"></i> Remove
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const total = cartManager.getTotal();
+      const tax = total * 0.05;
+      const grandTotal = total + tax;
+
+      tableHTML += `
+          </tbody>
+        </table>
+
+        <div class="cart-summary">
+          <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <span>Subtotal:</span>
+              <span>৳${total.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+              <span>Tax (5%):</span>
+              <span>৳${tax.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem; color: #410445;">
+              <span>Grand Total:</span>
+              <span>৳${grandTotal.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+            </div>
+          </div>
+          <div class="cart-actions">
+            <button class="btn clear-btn" onclick="clearAllCart()">
+              <i class="fa-solid fa-trash-can"></i> Clear Cart
+            </button>
+            <button class="btn purchase-btn" onclick="checkout()">
+              <i class="fa-solid fa-credit-card"></i> Checkout
+            </button>
+          </div>
+        </div>
+      `;
+
+      cartContent.innerHTML = tableHTML;
+    }
+
+    function updateQty(productId, newQty) {
+      if (newQty > 0) {
+        cartManager.updateQuantity(productId, newQty);
+        displayCart();
+      } else if (newQty === 0) {
+        Swal.fire({
+          title: 'Remove Item?',
+          text: 'Are you sure you want to remove this item?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#dc3545',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Yes, remove it!',
+          cancelButtonText: 'Cancel'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            removeFromCart(productId);
+          }
+        });
+      }
+    }
+
+    function removeFromCart(productId) {
+      Swal.fire({
+        title: 'Remove Item?',
+        text: 'Are you sure you want to remove this item from cart?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, remove it!',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          cartManager.removeItem(productId);
+          displayCart();
+          Swal.fire({
+            icon: 'success',
+            title: 'Removed!',
+            text: 'Item has been removed from cart.',
+            timer: 1500,
+            showConfirmButton: false
+          });
+        }
+      });
+    }
+
+    function clearAllCart() {
+      Swal.fire({
+        title: 'Clear Entire Cart?',
+        text: 'Are you sure you want to remove all items from cart?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, clear it!',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          cartManager.clearCart();
+          displayCart();
+          Swal.fire({
+            icon: 'success',
+            title: 'Cart Cleared!',
+            text: 'All items have been removed from cart.',
+            timer: 1500,
+            showConfirmButton: false
+          });
+        }
+      });
+    }
+
+    // Checkout - Save order to database
+    async function checkout() {
+      const userSessionStr = localStorage.getItem('userSession') || sessionStorage.getItem('userSession');
+      
+      if (!userSessionStr) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Login Required',
+          text: 'Please login first',
+          confirmButtonText: 'Go to Login',
+          confirmButtonColor: '#410445'
+        }).then(() => {
+          window.location.href = 'login.html';
+        });
+        return;
+      }
+
+      const userSession = JSON.parse(userSessionStr);
+      
+      // Handle both userId and user_id formats
+      const userId = userSession.user_id || userSession.userId;
+      
+      if (!userId) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Session Invalid',
+          text: 'User session invalid. Please login again.',
+          confirmButtonText: 'Go to Login',
+          confirmButtonColor: '#410445'
+        }).then(() => {
+          window.location.href = 'login.html';
+        });
+        return;
+      }
+
+      const cartItems = cartManager.getItems();
+      if (cartItems.length === 0) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Cart Empty',
+          text: 'Your cart is empty. Add some items first!',
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#410445'
+        });
+        return;
+      }
+
+      const total = cartManager.getTotal();
+      const tax = total * 0.05;
+      const grandTotal = total + tax;
+      
+      // Show confirmation dialog with order summary
+      const orderSummary = cartItems.map(item => 
+        `• ${item.product_name} x ${item.quantity} = ৳${(item.price * item.quantity).toLocaleString()}`
+      ).join('<br>');
+      
+      const confirmationResult = await Swal.fire({
+        title: 'Confirm Your Order?',
+        html: `
+          <div style="text-align: left; margin: 20px 0;">
+            <strong>Order Summary:</strong><br>
+            ${orderSummary}
+            <hr style="margin: 15px 0; border-color: #ddd;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+              <span>Subtotal:</span>
+              <span>৳${total.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+              <span>Tax (5%):</span>
+              <span>৳${tax.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1em; margin-top: 10px; padding-top: 10px; border-top: 2px solid #410445;">
+              <span>Grand Total:</span>
+              <span style="color: #410445;">৳${grandTotal.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+            </div>
+          </div>
+          <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+            Payment Method: Cash on Delivery
+          </p>
+        `,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, Place Order!',
+        cancelButtonText: 'Cancel',
+        width: '500px'
+      });
+      
+      if (!confirmationResult.isConfirmed) {
+        return; // User cancelled
+      }
+
+      // Prepare token - use existing token or create one from user data
+      let token = userSession.token;
+      if (!token && userId) {
+        // Create a simple token if not available
+        const tokenData = {
+          user_id: userId,
+          role: userSession.role || 'CUSTOMER',
+          exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+        };
+        token = btoa(JSON.stringify(tokenData));
+      }
+
+      const orderData = {
+        items: cartItems,
+        subtotal: total,
+        tax: tax,
+        total_amount: grandTotal,
+        payment_method: 'CASH_ON_DELIVERY',
+        user_id: userId
+      };
+
+      try {
+        console.log('Sending order data:', orderData);
+        console.log('User session:', userSession);
+
+        const response = await fetch('http://localhost/Web_furniture/api/orders.php?action=create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(orderData)
+        });
+
+        console.log('Response status:', response.status);
+        const result = await response.json();
+        console.log('Response data:', result);
+
+        if (!response.ok) {
+          throw new Error(result.message || `HTTP ${response.status}: ${result.message || 'Unknown error'}`);
+        }
+
+        if (result.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Order Placed Successfully!',
+            html: `Order #${result.data.order_number}<br>Total: ৳${grandTotal.toLocaleString('en-BD', {minimumFractionDigits: 2})}`,
+            confirmButtonText: 'View Dashboard',
+            confirmButtonColor: '#410445'
+          }).then(() => {
+            cartManager.clearCart();
+            window.location.href = 'dashboard.html';
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Order Failed',
+            text: result.message || 'Failed to place order',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#410445'
+          });
+        }
+      } catch (error) {
+        console.error('Checkout error:', error);
+        console.error('Error details:', {
+          message: error.message,
+          stack: error.stack,
+          orderData: orderData
+        });
+        Swal.fire({
+          icon: 'error',
+          title: 'Error Placing Order',
+          html: `Error: ${error.message}<br><br><small>Please check browser console (F12) for details.</small>`,
+          confirmButtonText: 'OK',
+          confirmButtonColor: '#410445'
+        });
+      }
+    }
+
+    // Load cart on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      displayCart();
+    });
+  </script>
+  <script src="auth.js"></script>
+</body>
+</html>

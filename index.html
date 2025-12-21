@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VELOCITY - Furniture Website</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <header>
     <nav class="navber section-content">
@@ -64,7 +66,8 @@
         </div>
         <div class="about-details">
           <h2 class="section-title">About Us</h2>
-          <p class="text">Welcome to VELOCITY, where comfort meets craftsmanship. We provide premium quality furniture that transforms your house into a home.</p>
+          <p class="text">Welcome to VELOCITY, where comfort meets craftsmanship. We provide premium quality furniture
+            that transforms your house into a home.</p>
           <div class="social-link-list">
             <a href="#" class="social-link"><i class="fa-brands fa-facebook"></i></a>
             <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
@@ -94,27 +97,32 @@
               <li class="review swiper-slide">
                 <img src="image/person1.jpg" alt="user" class="user-image">
                 <h3 class="name">Tanjil</h3>
-                <i class="feedback">"Easily found furniture that matched my interior aesthetic, their attention to design details really sets them apart!"</i>
+                <i class="feedback">"Easily found furniture that matched my interior aesthetic, their attention to
+                  design details really sets them apart!"</i>
               </li>
               <li class="review swiper-slide">
                 <img src="image/person2.jpg" alt="user" class="user-image">
                 <h3 class="name">Ahnaf</h3>
-                <i class="feedback">"So impressed with the quality of the bed, It's exactly as pictured in website and feels very sturdy!"</i>
+                <i class="feedback">"So impressed with the quality of the bed, It's exactly as pictured in website and
+                  feels very sturdy!"</i>
               </li>
               <li class="review swiper-slide">
                 <img src="image/person3.jpg" alt="user" class="user-image">
                 <h3 class="name">Rajkumar</h3>
-                <i class="feedback">"I loved the variety of styles they offer, from modern minimalist to classic wooden pieces!"</i>
+                <i class="feedback">"I loved the variety of styles they offer, from modern minimalist to classic wooden
+                  pieces!"</i>
               </li>
               <li class="review swiper-slide">
                 <img src="image/person4.jpg" alt="user" class="user-image">
                 <h3 class="name">Ashiq</h3>
-                <i class="feedback">"Fully satisfied, I would highly recommend Velocity to anyone looking for stylish and well-made furniture"</i>
+                <i class="feedback">"Fully satisfied, I would highly recommend Velocity to anyone looking for stylish
+                  and well-made furniture"</i>
               </li>
               <li class="review swiper-slide">
                 <img src="image/person5.jpg" alt="user" class="user-image">
                 <h3 class="name">Rafeh</h3>
-                <i class="feedback">"The prices of furnitures are reasonable for the quality you receive, and the customer service is top-notch too!"</i>
+                <i class="feedback">"The prices of furnitures are reasonable for the quality you receive, and the
+                  customer service is top-notch too!"</i>
               </li>
               <li class="review swiper-slide">
                 <img src="image/person6.jpg" alt="user" class="user-image">
@@ -218,7 +226,7 @@
     function updateAuthSection() {
       const userSession = JSON.parse(localStorage.getItem('userSession') || sessionStorage.getItem('userSession'));
       const authSection = document.getElementById('auth-section');
-      
+
       if (userSession) {
         authSection.innerHTML = `
           <div class="nav-user-menu">
@@ -298,7 +306,7 @@
 
       addItem(product) {
         const existing = this.cart.find(item => item.product_id == product.product_id);
-        
+
         if (existing) {
           existing.quantity += 1;
         } else {
@@ -310,7 +318,7 @@
             quantity: 1
           });
         }
-        
+
         this.saveCart();
         return this.cart;
       }
@@ -339,7 +347,7 @@
     // Add to Cart functionality using localStorage
     function attachCartListeners() {
       document.querySelectorAll('.add-to-cart-btn').forEach(button => {
-        button.addEventListener('click', function() {
+        button.addEventListener('click', function () {
           const productItem = this.closest('.product-item');
           const productId = productItem.getAttribute('data-id');
           const productName = productItem.getAttribute('data-name');
@@ -375,7 +383,7 @@
     // API Functions
     async function loadProducts() {
       try {
-        const response = await fetch('http://localhost/Web_furniture/api/products.php?action=list');
+        const response = await fetch('http://localhost/Velocity_Furniture/api/products.php?action=list');
         const result = await response.json();
 
         if (result.success) {
@@ -445,4 +453,5 @@
     loadProducts();
   </script>
 </body>
+
 </html>

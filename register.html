@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register - VELOCITY Furniture Shop</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <style>
     * {
       margin: 0;
@@ -332,6 +333,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="register-container">
     <!-- Left Side - Branding -->
@@ -398,7 +400,8 @@
           <div class="form-group">
             <label for="confirm-password">Confirm Password <span class="required">*</span></label>
             <div class="password-wrapper">
-              <input type="password" id="confirm-password" name="confirmPassword" required placeholder="Re-enter password">
+              <input type="password" id="confirm-password" name="confirmPassword" required
+                placeholder="Re-enter password">
               <i class="fas fa-eye toggle-password" id="toggle-confirm-password"></i>
             </div>
           </div>
@@ -432,11 +435,11 @@
 
   <script>
     // Toggle password visibility
-    document.getElementById('toggle-password').addEventListener('click', function() {
+    document.getElementById('toggle-password').addEventListener('click', function () {
       togglePasswordVisibility('password', this);
     });
 
-    document.getElementById('toggle-confirm-password').addEventListener('click', function() {
+    document.getElementById('toggle-confirm-password').addEventListener('click', function () {
       togglePasswordVisibility('confirm-password', this);
     });
 
@@ -454,20 +457,20 @@
     }
 
     // Password strength checker
-    document.getElementById('password').addEventListener('input', function() {
+    document.getElementById('password').addEventListener('input', function () {
       const password = this.value;
       const strengthDiv = document.getElementById('password-strength');
       const strengthText = document.getElementById('strength-text');
-      
+
       let strength = 0;
-      
+
       if (password.length >= 8) strength++;
       if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
       if (password.match(/[0-9]/)) strength++;
       if (password.match(/[^a-zA-Z0-9]/)) strength++;
 
       strengthDiv.className = 'password-strength';
-      
+
       if (strength === 0) {
         strengthText.textContent = '';
       } else if (strength <= 2) {
@@ -483,9 +486,9 @@
     });
 
     // Handle registration form submission
-    document.getElementById('register-form').addEventListener('submit', function(e) {
+    document.getElementById('register-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      
+
       const formData = {
         full_name: document.getElementById('full-name').value,
         username: document.getElementById('username').value,
@@ -534,10 +537,10 @@
     async function registerUser(userData) {
       try {
         console.log('Sending registration data:', userData);
-        
-        const apiUrl = 'http://localhost/Web_furniture/api/auth.php?action=register';
+
+        const apiUrl = 'http://localhost/Velocity_Furniture/api/auth.php?action=register';
         console.log('Fetch URL:', apiUrl);
-        
+
         const response = await fetch(apiUrl, {
           method: 'POST',
           headers: {
@@ -573,4 +576,5 @@
     }
   </script>
 </body>
+
 </html>

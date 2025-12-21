@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - VELOCITY Furniture Shop</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <style>
     * {
       margin: 0;
@@ -273,6 +274,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="login-container">
     <!-- Left Side - Branding -->
@@ -338,10 +340,10 @@
 
   <script>
     // Toggle password visibility
-    document.getElementById('toggle-password').addEventListener('click', function() {
+    document.getElementById('toggle-password').addEventListener('click', function () {
       const passwordInput = document.getElementById('password');
       const icon = this;
-      
+
       if (passwordInput.type === 'password') {
         passwordInput.type = 'text';
         icon.classList.remove('fa-eye');
@@ -354,9 +356,9 @@
     });
 
     // Handle login form submission
-    document.getElementById('login-form').addEventListener('submit', function(e) {
+    document.getElementById('login-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      
+
       const username = document.getElementById('username').value;
       const password = document.getElementById('password').value;
       const rememberMe = document.getElementById('remember-me').checked;
@@ -384,8 +386,8 @@
     async function loginUser(username, password, rememberMe) {
       try {
         console.log('Login attempt for:', username);
-        const apiUrl = 'http://localhost/Web_furniture/api/auth.php?action=login';
-        
+        const apiUrl = 'http://localhost/Velocity_Furniture/api/auth.php?action=login';
+
         const response = await fetch(apiUrl, {
           method: 'POST',
           headers: {
@@ -442,7 +444,7 @@
     }
 
     // Check if already logged in
-    window.addEventListener('DOMContentLoaded', function() {
+    window.addEventListener('DOMContentLoaded', function () {
       const userSession = localStorage.getItem('userSession');
       if (userSession) {
         const user = JSON.parse(userSession);
@@ -455,4 +457,5 @@
     });
   </script>
 </body>
+
 </html>

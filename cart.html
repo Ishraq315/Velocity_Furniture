@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Your Cart - VELOCITY</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     * {
@@ -13,8 +14,8 @@
       box-sizing: border-box;
     }
 
-    body { 
-      font-family: 'Poppins', Arial, sans-serif; 
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
       background-color: #f5f5f5;
       padding: 20px;
     }
@@ -25,7 +26,7 @@
       background: white;
       padding: 30px;
       border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
 
     .header {
@@ -218,7 +219,13 @@
     }
 
     @media screen and (max-width: 768px) {
-      table, thead, tbody, th, td, tr {
+
+      table,
+      thead,
+      tbody,
+      th,
+      td,
+      tr {
         display: block;
       }
 
@@ -265,6 +272,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <div class="header">
@@ -298,7 +306,7 @@
 
       addItem(product) {
         const existing = this.cart.find(item => item.product_id === product.product_id);
-        
+
         if (existing) {
           existing.quantity += 1;
         } else {
@@ -310,7 +318,7 @@
             quantity: 1
           });
         }
-        
+
         this.saveCart();
         return this.cart;
       }
@@ -355,7 +363,7 @@
     function displayCart() {
       const cartItems = cartManager.getItems();
       const cartContent = document.getElementById('cart-content');
-      
+
       if (cartItems.length === 0) {
         cartContent.innerHTML = `
           <div class="empty-cart">
@@ -423,15 +431,15 @@
           <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
               <span>Subtotal:</span>
-              <span>৳${total.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+              <span>৳${total.toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
               <span>Tax (5%):</span>
-              <span>৳${tax.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+              <span>৳${tax.toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem; color: #410445;">
               <span>Grand Total:</span>
-              <span>৳${grandTotal.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+              <span>৳${grandTotal.toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
           <div class="cart-actions">
@@ -523,7 +531,7 @@
     // Checkout - Save order to database
     async function checkout() {
       const userSessionStr = localStorage.getItem('userSession') || sessionStorage.getItem('userSession');
-      
+
       if (!userSessionStr) {
         Swal.fire({
           icon: 'warning',
@@ -538,10 +546,10 @@
       }
 
       const userSession = JSON.parse(userSessionStr);
-      
+
       // Handle both userId and user_id formats
       const userId = userSession.user_id || userSession.userId;
-      
+
       if (!userId) {
         Swal.fire({
           icon: 'error',
@@ -570,12 +578,12 @@
       const total = cartManager.getTotal();
       const tax = total * 0.05;
       const grandTotal = total + tax;
-      
+
       // Show confirmation dialog with order summary
-      const orderSummary = cartItems.map(item => 
+      const orderSummary = cartItems.map(item =>
         `• ${item.product_name} x ${item.quantity} = ৳${(item.price * item.quantity).toLocaleString()}`
       ).join('<br>');
-      
+
       const confirmationResult = await Swal.fire({
         title: 'Confirm Your Order?',
         html: `
@@ -585,15 +593,15 @@
             <hr style="margin: 15px 0; border-color: #ddd;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
               <span>Subtotal:</span>
-              <span>৳${total.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+              <span>৳${total.toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
               <span>Tax (5%):</span>
-              <span>৳${tax.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+              <span>৳${tax.toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1em; margin-top: 10px; padding-top: 10px; border-top: 2px solid #410445;">
               <span>Grand Total:</span>
-              <span style="color: #410445;">৳${grandTotal.toLocaleString('en-BD', {minimumFractionDigits: 2})}</span>
+              <span style="color: #410445;">৳${grandTotal.toLocaleString('en-BD', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
           <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
@@ -608,7 +616,7 @@
         cancelButtonText: 'Cancel',
         width: '500px'
       });
-      
+
       if (!confirmationResult.isConfirmed) {
         return; // User cancelled
       }
@@ -638,7 +646,7 @@
         console.log('Sending order data:', orderData);
         console.log('User session:', userSession);
 
-        const response = await fetch('http://localhost/Web_furniture/api/orders.php?action=create', {
+        const response = await fetch('http://localhost/Velocity_Furniture/api/orders.php?action=create', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -659,7 +667,7 @@
           Swal.fire({
             icon: 'success',
             title: 'Order Placed Successfully!',
-            html: `Order #${result.data.order_number}<br>Total: ৳${grandTotal.toLocaleString('en-BD', {minimumFractionDigits: 2})}`,
+            html: `Order #${result.data.order_number}<br>Total: ৳${grandTotal.toLocaleString('en-BD', { minimumFractionDigits: 2 })}`,
             confirmButtonText: 'View Dashboard',
             confirmButtonColor: '#410445'
           }).then(() => {
@@ -693,10 +701,11 @@
     }
 
     // Load cart on page load
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
       displayCart();
     });
   </script>
   <script src="auth.js"></script>
 </body>
+
 </html>

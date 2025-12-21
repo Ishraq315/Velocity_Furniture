@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Dashboard - VELOCITY</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css" />
   <style>
     /* Fix navbar overlap - body padding for fixed header */
     body.dashboard-page {
@@ -35,7 +36,7 @@
       padding: 40px;
       border-radius: 15px;
       margin-bottom: 30px;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
     }
 
     .dashboard-header h1 {
@@ -87,8 +88,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .dashboard-grid {
@@ -102,7 +110,7 @@
       background: white;
       padding: 30px;
       border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
       text-align: center;
       transition: transform 0.3s;
     }
@@ -132,7 +140,7 @@
       background: white;
       padding: 30px;
       border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
       margin-bottom: 25px;
     }
 
@@ -185,7 +193,7 @@
       background: white;
       padding: 25px;
       border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
       margin-bottom: 20px;
       border-left: 5px solid #410445;
     }
@@ -212,12 +220,35 @@
       font-weight: 600;
     }
 
-    .status-pending { background: #fff3cd; color: #856404; }
-    .status-confirmed { background: #d1ecf1; color: #0c5460; }
-    .status-processing { background: #cce5ff; color: #004085; }
-    .status-shipped { background: #d4edda; color: #155724; }
-    .status-delivered { background: #28a745; color: white; }
-    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-confirmed {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .status-processing {
+      background: #cce5ff;
+      color: #004085;
+    }
+
+    .status-shipped {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-delivered {
+      background: #28a745;
+      color: white;
+    }
+
+    .status-cancelled {
+      background: #f8d7da;
+      color: #721c24;
+    }
 
     .order-items {
       margin: 15px 0;
@@ -225,13 +256,34 @@
 
     .order-item {
       display: flex;
-      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
       padding: 10px 0;
       border-bottom: 1px solid #eee;
     }
 
     .order-item:last-child {
       border-bottom: none;
+    }
+
+    .order-item-image {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #f0f0f0;
+    }
+
+    .order-item-details {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-item-name {
+      font-weight: 600;
+      color: #333;
     }
 
     .order-total {
@@ -284,7 +336,7 @@
       background: white;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
       transition: transform 0.3s;
     }
 
@@ -364,6 +416,7 @@
     }
   </style>
 </head>
+
 <body class="dashboard-page">
   <!-- Header Navigation -->
   <header>
@@ -465,7 +518,8 @@
           <label>Member Since:</label>
           <span id="profile-created">-</span>
         </div>
-        <button class="btn-edit" onclick="Swal.fire({icon: 'info', title: 'Coming Soon', text: 'Edit profile feature coming soon!', confirmButtonColor: '#410445'})">
+        <button class="btn-edit"
+          onclick="Swal.fire({icon: 'info', title: 'Coming Soon', text: 'Edit profile feature coming soon!', confirmButtonColor: '#410445'})">
           <i class="fas fa-edit"></i> Edit Profile
         </button>
       </div>
@@ -486,7 +540,8 @@
           <i class="fas fa-map-marked-alt"></i>
           <h3>No Saved Addresses</h3>
           <p>Add your delivery address for faster checkout</p>
-          <a href="#" onclick="Swal.fire({icon: 'info', title: 'Coming Soon', text: 'Add address feature coming soon!', confirmButtonColor: '#410445'}); return false;">
+          <a href="#"
+            onclick="Swal.fire({icon: 'info', title: 'Coming Soon', text: 'Add address feature coming soon!', confirmButtonColor: '#410445'}); return false;">
             <i class="fas fa-plus"></i> Add New Address
           </a>
         </div>
@@ -497,9 +552,9 @@
   <script src="auth.js"></script>
   <script>
     // Check if user is logged in
-    window.addEventListener('DOMContentLoaded', function() {
+    window.addEventListener('DOMContentLoaded', function () {
       const user = getCurrentUser();
-      
+
       if (!user) {
         Swal.fire({
           icon: 'warning',
@@ -514,7 +569,7 @@
       }
 
       // Update welcome message
-      document.getElementById('welcome-text').textContent = 
+      document.getElementById('welcome-text').textContent =
         `Welcome back, ${user.fullName || user.username}! Manage your orders, profile, and wishlist.`;
 
       // Load dashboard data
@@ -639,7 +694,7 @@
 
     function loadOrders(orders) {
       const ordersList = document.getElementById('orders-list');
-      
+
       if (!orders || orders.length === 0) {
         ordersList.innerHTML = `
           <div class="empty-state">
@@ -654,7 +709,7 @@
 
       ordersList.innerHTML = orders.map(order => {
         const items = order.items && Array.isArray(order.items) ? order.items : [];
-        
+
         return `
         <div class="order-card">
           <div class="order-header">
@@ -669,8 +724,16 @@
           <div class="order-items">
             ${items.length > 0 ? items.map(item => `
               <div class="order-item">
-                <span>${item.product_name} x ${item.quantity}</span>
-                <span>৳${(parseFloat(item.unit_price || 0) * parseFloat(item.quantity || 1)).toLocaleString()}</span>
+                <img 
+                  src="${item.product_image || item.image_url || 'image/placeholder.png'}" 
+                  alt="${item.product_name}"
+                  class="order-item-image"
+                  onerror="this.src='image/placeholder.png'"
+                >
+                <div class="order-item-details">
+                  <span class="order-item-name">${item.product_name} x ${item.quantity}</span>
+                  <span style="font-weight: 600; color: #f3961c;">৳${(parseFloat(item.unit_price || 0) * parseFloat(item.quantity || 1)).toLocaleString()}</span>
+                </div>
               </div>
             `).join('') : '<p style="color:#999;">No items found</p>'}
           </div>
@@ -769,4 +832,5 @@
     menuCloseButton.addEventListener("click", () => menuOpenButton.click());
   </script>
 </body>
+
 </html>

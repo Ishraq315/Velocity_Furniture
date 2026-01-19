@@ -141,13 +141,20 @@ function createOrder($db) {
                 throw new Exception('Invalid product ID in order items');
             }
 
-            // Verify product exists
-            $productCheck = $db->prepare("SELECT product_id FROM products WHERE product_id = :product_id");
+            // Verify product exists and check stock
+            $productCheck = $db->prepare("SELECT product_id, stock_quantity, product_name FROM products WHERE product_id = :product_id");
             $productCheck->execute([':product_id' => $productId]);
-            if ($productCheck->rowCount() === 0) {
+            $product = $productCheck->fetch(PDO::FETCH_ASSOC);
+
+            if (!$product) {
                 throw new Exception("Product ID $productId not found");
             }
 
+            if ($product['stock_quantity'] < $quantity) {
+                throw new Exception("Insufficient stock for '{$product['product_name']}'. Only {$product['stock_quantity']} available.");
+            }
+
+            // Insert order item
             $query = "INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal) 
                       VALUES (:order_id, :product_id, :quantity, :unit_price, :subtotal)";
             
@@ -162,6 +169,10 @@ function createOrder($db) {
                 $errorInfo = $stmt->errorInfo();
                 throw new Exception('Failed to create order item: ' . ($errorInfo[2] ?? 'Unknown error'));
             }
+
+            // Reduce stock
+            $updateStock = $db->prepare("UPDATE products SET stock_quantity = stock_quantity - :qty WHERE product_id = :pid");
+            $updateStock->execute([':qty' => $quantity, ':pid' => $productId]);
         }
 
         $db->commit();

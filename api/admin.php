@@ -462,21 +462,14 @@ function deleteProduct($db) {
     $productId = (int)$_GET['id'];
 
     try {
-        // Check if product has orders
-        $stmt = $db->prepare("SELECT COUNT(*) as count FROM order_items WHERE product_id = :product_id");
+        // Hard delete directly since user requested it and schema has ON DELETE CASCADE
+        $stmt = $db->prepare("DELETE FROM products WHERE product_id = :product_id");
         $stmt->execute([':product_id' => $productId]);
-        $orderCount = $stmt->fetch()['count'];
 
-        if ($orderCount > 0) {
-            // Soft delete - mark as inactive
-            $stmt = $db->prepare("UPDATE products SET status = 'INACTIVE' WHERE product_id = :product_id");
-            $stmt->execute([':product_id' => $productId]);
-            sendResponse(true, 'Product marked as inactive (has existing orders)');
-        } else {
-            // Hard delete
-            $stmt = $db->prepare("DELETE FROM products WHERE product_id = :product_id");
-            $stmt->execute([':product_id' => $productId]);
+        if ($stmt->rowCount() > 0) {
             sendResponse(true, 'Product deleted successfully');
+        } else {
+            sendResponse(false, 'Product not found', null, 404);
         }
 
     } catch (PDOException $e) {

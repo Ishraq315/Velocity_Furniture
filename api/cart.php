@@ -85,17 +85,28 @@ function addToCart($db) {
         $product_id = intval($data['product_id']);
         $quantity = intval($data['quantity']);
         
-        $stmt = $db->prepare("SELECT product_id FROM products WHERE product_id = :id AND status = 'ACTIVE'");
+        // Get product details including stock
+        $stmt = $db->prepare("SELECT product_id, stock_quantity FROM products WHERE product_id = :id AND status = 'ACTIVE'");
         $stmt->execute([':id' => $product_id]);
-        if (!$stmt->fetch()) sendResponse(false, 'Product not found', null, 404);
+        $product = $stmt->fetch(PDO::FETCH_ASSOC);
         
+        if (!$product) sendResponse(false, 'Product not found', null, 404);
+        
+        // Check if existing quantity in cart + new quantity exceeds stock
         $stmt = $db->prepare("SELECT cart_id, quantity FROM cart WHERE user_id = :user_id AND product_id = :product_id");
         $stmt->execute([':user_id' => $_SESSION['user_id'], ':product_id' => $product_id]);
         $existing = $stmt->fetch(PDO::FETCH_ASSOC);
         
+        $currentInCart = $existing ? intval($existing['quantity']) : 0;
+        $totalRequested = $currentInCart + $quantity;
+        
+        if ($totalRequested > $product['stock_quantity']) {
+            sendResponse(false, 'Only ' . $product['stock_quantity'] . ' items available in stock. You already have ' . $currentInCart . ' in your cart.', null, 400);
+        }
+        
         if ($existing) {
             $stmt = $db->prepare("UPDATE cart SET quantity = :qty WHERE cart_id = :id");
-            $stmt->execute([':qty' => $existing['quantity'] + $quantity, ':id' => $existing['cart_id']]);
+            $stmt->execute([':qty' => $totalRequested, ':id' => $existing['cart_id']]);
         } else {
             $stmt = $db->prepare("INSERT INTO cart (user_id, product_id, quantity, added_at) VALUES (:uid, :pid, :qty, NOW())");
             $stmt->execute([':uid' => $_SESSION['user_id'], ':pid' => $product_id, ':qty' => $quantity]);
@@ -111,8 +122,20 @@ function updateCart($db) {
         $data = getRequestBody();
         if (empty($data['product_id']) || empty($data['quantity'])) sendResponse(false, 'Missing fields', null, 400);
         
+        $product_id = intval($data['product_id']);
+        $quantity = intval($data['quantity']);
+        
+        // Check stock
+        $stmt = $db->prepare("SELECT stock_quantity FROM products WHERE product_id = :id");
+        $stmt->execute([':id' => $product_id]);
+        $product = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($product && $quantity > $product['stock_quantity']) {
+            sendResponse(false, 'Only ' . $product['stock_quantity'] . ' items available in stock', null, 400);
+        }
+        
         $stmt = $db->prepare("UPDATE cart SET quantity = :qty WHERE user_id = :uid AND product_id = :pid");
-        $stmt->execute([':qty' => intval($data['quantity']), ':uid' => $_SESSION['user_id'], ':pid' => intval($data['product_id'])]);
+        $stmt->execute([':qty' => $quantity, ':uid' => $_SESSION['user_id'], ':pid' => $product_id]);
         sendResponse(true, 'Cart updated');
     } catch (PDOException $e) {
         sendResponse(false, 'Error: ' . $e->getMessage(), null, 500);
@@ -141,82 +164,5 @@ function clearCart($db) {
         sendResponse(false, 'Error: ' . $e->getMessage(), null, 500);
     }
 }
-
-
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
-header('Content-Type: application/json');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit(0);
-}
-
-// Start session
-session_start();
-
-// Check authentication
-if (empty($_SESSION['user_id'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit();
-}
-
-$method = $_SERVER['REQUEST_METHOD'];
-$action = isset($_GET['action']) ? $_GET['action'] : '';
-
-try {
-    $database = new Database();
-    $db = $database->getConnection();
-
-    if (!$db) {
-        http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database connection failed']);
-        exit();
-    }
-
-    switch ($method) {
-        case 'GET':
-            if ($action === 'get') {
-                getCart($db);
-            } else {
-                sendResponse(false, 'Invalid action', null, 400);
-            }
-            break;
-
-        case 'POST':
-            if ($action === 'add') {
-                addToCart($db);
-            } else {
-                sendResponse(false, 'Invalid action', null, 400);
-            }
-            break;
-
-        case 'PUT':
-            if ($action === 'update') {
-                updateCart($db);
-            } else {
-                sendResponse(false, 'Invalid action', null, 400);
-            }
-            break;
-
-        case 'DELETE':
-            if ($action === 'remove') {
-                removeFromCart($db);
-            } elseif ($action === 'clear') {
-                clearCart($db);
-            } else {
-                sendResponse(false, 'Invalid action', null, 400);
-            }
-            break;
-
-        default:
-            sendResponse(false, 'Method not allowed', null, 405);
-    }
-
-} catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
-    exit();
-}
+// Redundant code removed
 ?>

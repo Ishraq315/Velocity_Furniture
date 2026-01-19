@@ -1403,7 +1403,7 @@
       if (!user) return;
 
       try {
-        const response = await fetch(`http://localhost/Velocity_Furniture/api/admin.php?action=delete-product&id=${id}`, {
+        const response = await fetch(`api/admin.php?action=delete-product&id=${id}`, {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${user.token}`
@@ -1468,7 +1468,7 @@
       if (!user) return;
 
       try {
-        const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=update-order', {
+        const response = await fetch('api/admin.php?action=update-order', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -1476,7 +1476,7 @@
           },
           body: JSON.stringify({
             order_id: id,
-            status: 'CONFIRMED'
+            order_status: 'CONFIRMED'
           })
         });
 
@@ -1529,7 +1529,7 @@
       if (!user) return;
 
       try {
-        const response = await fetch('http://localhost/Velocity_Furniture/api/admin.php?action=update-order', {
+        const response = await fetch('api/admin.php?action=update-order', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -1537,7 +1537,7 @@
           },
           body: JSON.stringify({
             order_id: id,
-            status: 'CANCELLED'
+            order_status: 'CANCELLED'
           })
         });
 

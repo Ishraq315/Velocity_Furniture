@@ -304,8 +304,18 @@
         localStorage.setItem(this.cartKey, JSON.stringify(this.cart));
       }
 
-      addItem(product) {
+      addItem(product, stock) {
         const existing = this.cart.find(item => item.product_id == product.product_id);
+        const currentQty = existing ? existing.quantity : 0;
+
+        if (currentQty + 1 > stock) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Out of Stock',
+            text: `Sorry, only ${stock} items available. You already have ${currentQty} in your cart.`,
+          });
+          return false;
+        }
 
         if (existing) {
           existing.quantity += 1;
@@ -320,7 +330,7 @@
         }
 
         this.saveCart();
-        return this.cart;
+        return true;
       }
 
       getTotalItems() {
@@ -353,6 +363,7 @@
           const productName = productItem.getAttribute('data-name');
           const productPrice = parseFloat(productItem.getAttribute('data-price'));
           const productImage = productItem.getAttribute('data-image');
+          const productStock = parseInt(productItem.getAttribute('data-stock') || 0);
 
           const product = {
             product_id: parseInt(productId),
@@ -361,15 +372,16 @@
             image: productImage
           };
 
-          cartManager.addItem(product);
-          Swal.fire({
-            icon: 'success',
-            title: 'Added to Cart!',
-            text: `${productName} has been added to your cart.`,
-            timer: 2000,
-            showConfirmButton: false
-          });
-          updateCartBadge();
+          if (cartManager.addItem(product, productStock)) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Added to Cart!',
+              text: `${productName} has been added to your cart.`,
+              timer: 2000,
+              showConfirmButton: false
+            });
+            updateCartBadge();
+          }
         });
       });
     }
@@ -420,17 +432,29 @@
         const name = product.product_name || product.name || 'Unknown Product';
         const price = parseFloat(product.final_price || product.price || 0);
         const image = product.image_url || product.main_image || product.image || 'image/placeholder.png';
+        const stock = parseInt(product.stock_quantity || product.stock || 0);
 
         productItem.setAttribute('data-id', id);
         productItem.setAttribute('data-name', name);
         productItem.setAttribute('data-price', price);
         productItem.setAttribute('data-image', image);
+        productItem.setAttribute('data-stock', stock);
+
+        const isOutOfStock = stock <= 0;
 
         productItem.innerHTML = `
-          <img src="${image}" alt="${name}" class="product-image" onerror="this.src='image/placeholder.png'"/>
+          <div class="product-img-wrapper" style="position: relative; overflow: hidden; border-radius: 10px;">
+            <img src="${image}" alt="${name}" class="product-image" onerror="this.src='image/placeholder.png'" style="${isOutOfStock ? 'filter: grayscale(1); opacity: 0.6;' : ''}"/>
+            ${isOutOfStock ? '<span style="position: absolute; top: 10px; right: 10px; background: #dc3545; color: white; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.8rem; z-index: 2;">SOLD OUT</span>' : ''}
+          </div>
           <h3 class="name">${name}</h3>
           <p class="text">Price: ৳${price.toLocaleString()}</p>
-          <button class="add-to-cart-btn">Add to Cart</button>
+          <p class="stock-info" style="font-size: 0.85rem; margin: 5px 0 15px; color: ${stock < 5 ? '#dc3545' : '#28a745'};">
+            ${isOutOfStock ? 'Currently Unavailable' : (stock < 5 ? `⚠️ Only ${stock} left!` : '✅ In Stock')}
+          </p>
+          <button class="add-to-cart-btn" ${isOutOfStock ? 'disabled style="background: #ccc; cursor: not-allowed; border: none;"' : ''}>
+            ${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+          </button>
         `;
 
         productList.appendChild(productItem);

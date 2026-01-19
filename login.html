@@ -386,7 +386,7 @@
     async function loginUser(username, password, rememberMe) {
       try {
         console.log('Login attempt for:', username);
-        const apiUrl = 'http://localhost/Velocity_Furniture/api/auth.php?action=login';
+        const apiUrl = 'api/auth.php?action=login';
 
         const response = await fetch(apiUrl, {
           method: 'POST',

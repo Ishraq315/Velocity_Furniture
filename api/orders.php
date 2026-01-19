@@ -219,7 +219,7 @@ function getUserOrders($db) {
         // Get items for each order
         $ordersWithItems = [];
         foreach ($orders as $order) {
-            $itemsQuery = "SELECT oi.*, p.product_name 
+            $itemsQuery = "SELECT oi.*, p.product_name, p.image_url 
                           FROM order_items oi
                           JOIN products p ON oi.product_id = p.product_id
                           WHERE oi.order_id = :order_id";

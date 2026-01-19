@@ -383,11 +383,13 @@
     // API Functions
     async function loadProducts() {
       try {
-        const response = await fetch('http://localhost/Velocity_Furniture/api/products.php?action=list');
+        const response = await fetch('api/products.php?action=list');
         const result = await response.json();
 
         if (result.success) {
-          displayProducts(result.data);
+          // If result.data.products exists, use it, otherwise use result.data
+          const products = result.data.products || result.data;
+          displayProducts(products);
         } else {
           console.error('Failed to load products:', result.message);
           // Fallback to demo products if API fails
@@ -401,20 +403,33 @@
 
     function displayProducts(products) {
       const productList = document.getElementById('product-list');
+      if (!productList) return;
       productList.innerHTML = '';
+
+      if (!products || !Array.isArray(products)) {
+        console.warn('No products to display or invalid products format');
+        return;
+      }
 
       products.forEach(product => {
         const productItem = document.createElement('li');
         productItem.className = 'product-item';
-        productItem.setAttribute('data-id', product.product_id);
-        productItem.setAttribute('data-name', product.product_name);
-        productItem.setAttribute('data-price', product.final_price || product.price);
-        productItem.setAttribute('data-image', product.main_image);
+
+        // Handle different data formats (API vs demo)
+        const id = product.product_id || product.id;
+        const name = product.product_name || product.name || 'Unknown Product';
+        const price = parseFloat(product.final_price || product.price || 0);
+        const image = product.image_url || product.main_image || product.image || 'image/placeholder.png';
+
+        productItem.setAttribute('data-id', id);
+        productItem.setAttribute('data-name', name);
+        productItem.setAttribute('data-price', price);
+        productItem.setAttribute('data-image', image);
 
         productItem.innerHTML = `
-          <img src="${product.main_image}" alt="${product.product_name}" class="product-image" />
-          <h3 class="name">${product.product_name}</h3>
-          <p class="text">Price: ৳${(product.final_price || product.price).toLocaleString()}</p>
+          <img src="${image}" alt="${name}" class="product-image" onerror="this.src='image/placeholder.png'"/>
+          <h3 class="name">${name}</h3>
+          <p class="text">Price: ৳${price.toLocaleString()}</p>
           <button class="add-to-cart-btn">Add to Cart</button>
         `;
 

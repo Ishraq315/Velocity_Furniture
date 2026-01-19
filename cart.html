@@ -646,7 +646,7 @@
         console.log('Sending order data:', orderData);
         console.log('User session:', userSession);
 
-        const response = await fetch('http://localhost/Velocity_Furniture/api/orders.php?action=create', {
+        const response = await fetch('api/orders.php?action=create', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
